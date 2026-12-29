@@ -1,0 +1,164 @@
+[
+  {
+    "id": "af01000000000001",
+    "type": "tab",
+    "label": "Pump handover",
+    "disabled": false,
+    "info": "Open Debug and click Baseline or Bearing impacts. All data is simulated."
+  },
+  {
+    "id": "af01000000000002",
+    "type": "inject",
+    "z": "af01000000000001",
+    "name": "Baseline",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "baseline",
+    "payloadType": "str",
+    "x": 145,
+    "y": 110,
+    "wires": [
+      [
+        "af01000000000004"
+      ]
+    ]
+  },
+  {
+    "id": "af01000000000003",
+    "type": "inject",
+    "z": "af01000000000001",
+    "name": "Bearing impacts",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "impacts",
+    "payloadType": "str",
+    "x": 145,
+    "y": 180,
+    "wires": [
+      [
+        "af01000000000004"
+      ]
+    ]
+  },
+  {
+    "id": "af01000000000004",
+    "type": "function",
+    "z": "af01000000000001",
+    "name": "Simulate pump-01",
+    "func": "// One second of simulated acceleration in g. A fixed seed makes runs comparable.\nconst scenario = msg.payload;\nmsg.topic = 'pump-01';\nmsg.capturedAt = '2026-05-12T08:00:00Z';\nmsg.sampleRate = 16384;\nmsg.rpm = 1500;\nmsg.bearing = { bpfo: 3.6 };\nmsg.simulated = true;\nconst shaftHz = msg.rpm / 60;\nconst impactHz = shaftHz * msg.bearing.bpfo;\nlet seed = 17;\nmsg.payload = Array.from({ length: msg.sampleRate }, (_, i) => {\n    const t = i / msg.sampleRate;\n    seed = (1664525 * seed + 1013904223) >>> 0;\n    const noise = 0.01 * (seed / 4294967296 - 0.5);\n    const rotation = 0.004 * Math.sin(2 * Math.PI * shaftHz * t);\n    const age = t - Math.floor(t * impactHz) / impactHz;\n    const ring = 0.25 * Math.exp(-900 * age) * Math.sin(2 * Math.PI * 3000 * age);\n    return rotation + noise + (scenario === 'impacts' ? ring : 0);\n});\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 380,
+    "y": 145,
+    "wires": [
+      [
+        "af01000000000005"
+      ]
+    ]
+  },
+  {
+    "id": "af01000000000005",
+    "type": "vibration-diagnose",
+    "z": "af01000000000001",
+    "name": "Check bearing",
+    "property": "payload",
+    "output": "payload",
+    "sampleRate": "",
+    "accelUnit": "g",
+    "nominalRpm": "",
+    "tolerance": "10",
+    "bearingMode": "none",
+    "bandLow": "2000",
+    "bandHigh": "4000",
+    "findings": true,
+    "threshold": "3",
+    "shaftMin": "2.8",
+    "decimals": "3",
+    "format": "object",
+    "onlyOnChange": false,
+    "x": 620,
+    "y": 145,
+    "wires": [
+      [
+        "af01000000000006"
+      ]
+    ]
+  },
+  {
+    "id": "af01000000000006",
+    "type": "function",
+    "z": "af01000000000001",
+    "name": "Look up service history",
+    "func": "// Example work orders. Replace this list with records from your maintenance system.\nconst records = [\n    { assetId: 'pump-01', at: '2026-05-13T09:00:00Z', workOrder: 'WO-104', task: 'Replace bearing' },\n    { assetId: 'pump-02', at: '2026-05-12T07:30:00Z', workOrder: 'WO-103', task: 'Align shaft' },\n    { assetId: 'pump-01', at: '2026-05-08T13:00:00Z', workOrder: 'WO-102', task: 'Inspect coupling' },\n    { assetId: 'pump-01', at: '2026-04-02T10:00:00Z', workOrder: 'WO-101', task: 'Fit bearing' }\n];\nmsg.lastService = records\n    .filter(r => r.assetId === msg.topic && Date.parse(r.at) <= Date.parse(msg.capturedAt))\n    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0] || null;\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 620,
+    "y": 250,
+    "wires": [
+      [
+        "af01000000000007"
+      ]
+    ]
+  },
+  {
+    "id": "af01000000000007",
+    "type": "function",
+    "z": "af01000000000001",
+    "name": "Build handover",
+    "func": "const result = msg.payload;\nconst bpfo = result.bearing?.BPFO;\nmsg.payload = {\n    assetId: msg.topic,\n    capturedAt: msg.capturedAt,\n    simulated: msg.simulated,\n    rpm: result.speed.rpm,\n    bpfoHz: bpfo?.freq ?? null,\n    bpfoRatio: bpfo?.ratio ?? null,\n    findings: result.findings,\n    warnings: result.warnings || [],\n    lastService: msg.lastService\n};\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 380,
+    "y": 250,
+    "wires": [
+      [
+        "af01000000000008"
+      ]
+    ]
+  },
+  {
+    "id": "af01000000000008",
+    "type": "debug",
+    "z": "af01000000000001",
+    "name": "Shift report",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 145,
+    "y": 250,
+    "wires": []
+  }
+]
