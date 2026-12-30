@@ -4,8 +4,14 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const aas = require('../blueprints/pump-handover/aas.json');
 const lookup = require('../blueprints/pump-handover/bearing');
+const source = require('../blueprints/pump-handover/sync-flow');
+const flow = require('../blueprints/pump-handover/flows.json');
 const captured = '2026-05-12T08:00:00Z';
 
+test('the importable flow embeds the current AAS data and resolver', () => {
+    assert.equal(flow.find(n => n.name === 'Resolve bearing from AAS').func, source(),
+        'Run node blueprints/pump-handover/sync-flow.js');
+});
 
 test('the replacement takes effect at the exact installation time for pump-01 only', () => {
     const before = lookup(aas, 'pump-01', '2026-05-13T08:59:59.999Z');
