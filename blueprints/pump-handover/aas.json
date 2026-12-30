@@ -7,7 +7,18 @@
       "assetInformation": {
         "assetKind": "Instance",
         "globalAssetId": "urn:factory-blueprints:asset:pump-01"
-      }
+      },
+      "submodels": [
+        {
+          "type": "ModelReference",
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "urn:factory-blueprints:installations:pump-01"
+            }
+          ]
+        }
+      ]
     },
     {
       "modelType": "AssetAdministrationShell",
@@ -16,8 +27,141 @@
       "assetInformation": {
         "assetKind": "Instance",
         "globalAssetId": "urn:factory-blueprints:asset:pump-02"
-      }
+      },
+      "submodels": [
+        {
+          "type": "ModelReference",
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "urn:factory-blueprints:installations:pump-02"
+            }
+          ]
+        }
+      ]
     }
   ],
-  "submodels": []
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:factory-blueprints:installations:pump-01",
+      "idShort": "Installations",
+      "submodelElements": [
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "Fit01",
+          "value": [
+            {
+              "modelType": "Property",
+              "idShort": "InstalledAt",
+              "valueType": "xs:dateTime",
+              "value": "2026-04-02T10:00:00Z"
+            },
+            {
+              "modelType": "Property",
+              "idShort": "RemovedAt",
+              "valueType": "xs:dateTime",
+              "value": "2026-05-13T09:00:00Z"
+            },
+            {
+              "modelType": "ReferenceElement",
+              "idShort": "Specification",
+              "value": {
+                "type": "ModelReference",
+                "keys": [
+                  {
+                    "type": "Submodel",
+                    "value": "urn:factory-blueprints:bearing:A"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "Fit02",
+          "value": [
+            {
+              "modelType": "Property",
+              "idShort": "InstalledAt",
+              "valueType": "xs:dateTime",
+              "value": "2026-05-13T09:00:00Z"
+            },
+            {
+              "modelType": "ReferenceElement",
+              "idShort": "Specification",
+              "value": {
+                "type": "ModelReference",
+                "keys": [
+                  {
+                    "type": "Submodel",
+                    "value": "urn:factory-blueprints:bearing:B"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "modelType": "Submodel",
+      "id": "urn:factory-blueprints:installations:pump-02",
+      "idShort": "Installations",
+      "submodelElements": [
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "Fit01",
+          "value": [
+            {
+              "modelType": "Property",
+              "idShort": "InstalledAt",
+              "valueType": "xs:dateTime",
+              "value": "2026-04-01T00:00:00Z"
+            },
+            {
+              "modelType": "ReferenceElement",
+              "idShort": "Specification",
+              "value": {
+                "type": "ModelReference",
+                "keys": [
+                  {
+                    "type": "Submodel",
+                    "value": "urn:factory-blueprints:bearing:A"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "modelType": "Submodel",
+      "id": "urn:factory-blueprints:bearing:A",
+      "idShort": "BearingA",
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "BpfoOrder",
+          "valueType": "xs:double",
+          "value": "3.6"
+        }
+      ]
+    },
+    {
+      "modelType": "Submodel",
+      "id": "urn:factory-blueprints:bearing:B",
+      "idShort": "BearingB",
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "BpfoOrder",
+          "valueType": "xs:double",
+          "value": "4.0"
+        }
+      ]
+    }
+  ]
 }
