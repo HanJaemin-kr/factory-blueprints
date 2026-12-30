@@ -2,15 +2,39 @@
 
 [Run locally](../../README.md#run-locally) · [Import the flow](flows.json)
 
-## What changes between the two runs?
+## How the local AAS lookup works
 
-Both inputs use the same deterministic noise and a shaft rotating at 1,500 rpm. The **Bearing impacts** input adds a decaying 3 kHz vibration at each simulated impact. The diagnosis node examines the 2–4 kHz band.
+The [AAS environment](aas.json) contains two pump shells. The lookup maps the local asset ID to a global ID such as `urn:factory-blueprints:asset:pump-01`. Each shell references an Installations submodel. Each fitting points to a shared specification submodel through a ReferenceElement. The dates belong to the installation, so replacing one pump's bearing leaves the other pump unchanged.
 
-The bearing in this example has an outer-race order of 3.6. At 1,500 rpm the shaft turns 25 times per second, so the expected ball pass frequency of the outer race (BPFO) is 3.6 × 25 = 90 Hz. Both runs have the same expected frequency. Compare the strength of the signal there and the harmonics in the finding.
+| Asset | Installed at (UTC) | Removed at (UTC) | Model | Outer-race order |
+| --- | --- | --- | --- | --- |
+| pump-01 | 2026-04-02 10:00 | 2026-05-13 09:00 | BearingA | 3.6 |
+| pump-01 | 2026-05-13 09:00 | Open | BearingB | 4.0 |
+| pump-02 | 2026-04-01 00:00 | Open | BearingA | 3.6 |
+
+[The resolver](bearing.js) uses `InstalledAt <= capturedAt < RemovedAt`. A missing end means the fitting is still in place. A missing or overlapping fitting, unresolved reference or invalid order stops the message with a Function node error. The sample covers one bearing position per pump. Add a position identifier before modeling multiple bearings on a shaft.
+
+Try changing **pump-01 / Bearing impacts** in the editor to `2026-05-13T09:00:00Z` for `capturedAt`. At 1,500 rpm the report should now show BearingB, 100 Hz and WO-104. Pump 02 still uses BearingA.
+
+### Editing the sample
+
+The JSON follows the [AAS 3.0.1 environment schema](https://github.com/admin-shell-io/aas-specs-metamodel/blob/IDTA-01001-3-0-1_schemasV3.0.9/schemas/json/aas.json). Installations and BpfoOrder are example-specific conventions. The flow embeds the JSON and resolver to stay importable without a server or filesystem access. After editing aas.json or bearing.js, run these commands from the repository root and reload the saved flow as described in the [run instructions](../../README.md#run-locally).
+
+```sh
+node blueprints/pump-handover/sync-flow.js
+npm test
+```
+
+## What changes between scenarios?
+
+Both scenarios use the same deterministic noise. Pump 01 runs at 1,500 rpm and Pump 02 at 1,200 rpm. The **Bearing impacts** input adds a decaying 3 kHz vibration at each simulated impact. The diagnosis node examines the 2–4 kHz band.
+
+At the sample time, the bearing in both pumps has an outer-race order of 3.6. At 1,500 rpm the shaft turns 25 times per second, so the expected ball pass frequency of the outer race (BPFO) is 3.6 × 25 = 90 Hz. At 1,200 rpm the same model gives 3.6 × 20 = 72 Hz. Compare the strength of the signal there and the harmonics in the finding.
 
 | Report field | How to read it |
 | --- | --- |
 | `assetId`, `capturedAt` | Equipment and measurement time in UTC |
+| `bearing` | Model, specification ID and dimensionless BPFO order from the AAS |
 | `rpm`, `bpfoHz` | Shaft speed and expected outer-race frequency |
 | `bpfoRatio` | Amplitude relative to the local background, not a probability |
 | `findings`, `warnings` | Rule-based indicators and analysis limitations |
@@ -20,21 +44,3 @@ The bearing in this example has an outer-race order of 3.6. At 1,500 rpm the sha
 ## Why use the capture time?
 
 The sample was taken at 08:00 UTC on May 12. Pump 02 was serviced half an hour earlier, and Pump 01 had a bearing replacement on May 13. A query for the latest work order alone would give misleading context. The flow filters by asset and time, then selects the latest eligible record. An inspection next to an alert does not establish its cause.
-
-## Connect your own data
-
-Replace **Simulate pump-01** with a source that emits these message properties.
-
-| Property | Example | Source |
-| --- | --- | --- |
-| `msg.topic` | `pump-01` | Stable asset ID used in the work orders |
-| `msg.capturedAt` | `2026-05-12T08:00:00Z` | Sensor timestamp including time zone |
-| `msg.payload` | Array of acceleration samples in g | One axis, evenly sampled |
-| `msg.sampleRate` | `16384` | Samples per second |
-| `msg.rpm` | `1500` | Shaft speed for the recording |
-| `msg.bearing.bpfo` | `3.6` | Outer-race order for the fitted bearing |
-| `msg.simulated` | `false` | Mark the origin of the signal |
-
-Replace **Look up service history** with your work order query. Keep the asset and time filters. Store timestamps with time zones and handle missing records explicitly. If a bearing has been replaced, use the geometry of the part fitted at capture time.
-
-Choose a band that includes a resonance of the measured assembly and stays below half the sampling rate. Compare against labelled recordings at similar loads and speeds. Synthetic signals exercise the wiring and analysis rules. They do not establish field accuracy.
