@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const { once } = require('node:events');
 const helper = require('node-red-node-test-helper');
 const nodes = [
+    require('@node-red/nodes/core/network/10-mqtt.js'),
     require('@node-red/nodes/core/common/20-inject.js'),
     require('@node-red/nodes/core/function/10-function.js'),
     require('node-red-contrib-vibration/nodes/vibration-diagnose.js')
@@ -40,6 +41,7 @@ test('pump handover', { timeout: 12000 }, async t => {
 
     await t.test('baseline has no outer-race finding', async () => {
         const report = await run('baseline');
+        assert.equal(report.inputSource, 'inject');
         assert.equal(report.assetId, 'pump-01');
         assert.deepEqual(report.findings, []);
     });
@@ -82,6 +84,22 @@ test('pump handover', { timeout: 12000 }, async t => {
         assert.equal(payload.bearing.model, 'BearingB');
         assert.equal(payload.bpfoHz, 100);
         assert.equal(payload.lastService.workOrder, 'WO-104');
+        assert.ok(payload.findings.some(f => f.fault === 'outer-race'));
+    });
+    await t.test('the sensor path diagnoses incoming samples without running the simulator', async () => {
+        const sampleFrame = require('../blueprints/pump-handover/publish');
+        const validate = flow.find(n => n.name === 'Validate sensor frame');
+        const frame = sampleFrame('pump-02', 'impacts');
+        const pending = once(helper.getNode(output.id), 'input', { signal: AbortSignal.timeout(4000) });
+        helper.getNode(validate.id).receive({
+            topic: 'plant/line-1/pump-02/vibration',
+            payload: JSON.stringify(frame)
+        });
+        const [{ payload }] = await pending;
+        assert.equal(payload.inputSource, 'mqtt');
+        assert.equal(payload.simulated, true);
+        assert.equal(payload.bpfoHz, 72);
+        assert.equal(payload.lastService.workOrder, 'WO-103');
         assert.ok(payload.findings.some(f => f.fault === 'outer-race'));
     });
 });

@@ -53,3 +53,8 @@ At the sample time, the bearing in both pumps has an outer-race order of 3.6. At
 ## Why use the capture time?
 
 The sample was taken at 08:00 UTC on May 12. Pump 02 was serviced half an hour earlier, and Pump 01 had a bearing replacement on May 13. A query for the latest work order alone would give misleading context. The flow filters by asset and time, then selects the latest eligible record. An inspection next to an alert does not establish its cause.
+
+
+## MQTT input
+
+Run `docker compose up -d mqtt`, click **Start MQTT**, then run `node blueprints/pump-handover/publish.js pump-02 impacts`.

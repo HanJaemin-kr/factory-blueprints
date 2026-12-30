@@ -15,13 +15,14 @@ function lookupSource() {
         "if (!source) throw new Error('BaSyx needs the project settings.js');",
         "msg.bearing = await resolveBearing(source, msg.topic, msg.capturedAt);",
         "msg.bearingSource = remote ? 'basyx' : 'local';",
-        "return msg;"
+        "return msg.inputSource === 'mqtt' ? [null, msg] : [msg, null];"
     ].join('\n');
 }
 
 if (require.main === module) {
     const flow = require('./flows.json');
     flow.find(n => n.name === 'Resolve bearing from AAS').func = lookupSource();
+    flow.find(n => n.name === 'Validate sensor frame').func = require('./sensor').toString() + "\ntry {\n    return decodeFrame(msg.topic, msg.payload, msg.retain);\n} catch (err) {\n    node.warn('Rejected MQTT frame: ' + err.message);\n    return null;\n}";
     fs.writeFileSync(path.join(__dirname, 'flows.json'), JSON.stringify(flow, null, 2) + '\n');
 }
 
