@@ -1,23 +1,47 @@
 # Factory Blueprints
 
-[한국어](README.ko.md) · [Run the first flow](#run-locally) · [Contribute](CONTRIBUTING.md)
+[한국어](README.ko.md) · [Run locally](#run-locally) · [Roadmap](#roadmap) · [First contributions](#first-contributions)
 
-Reusable Node-RED flows for manufacturing. Each blueprint includes sample inputs, a result you can check, and the decisions you’ll need to revisit on your own equipment.
+**Can the same manufacturing question be answered at two different sites?** Factory Blueprints shares runnable examples, sample data, design decisions and tests so teams can reuse manufacturing knowledge across plants.
+
+The first example covers pump handover. Our goal is to connect equipment, production and inventory records through Asset Administration Shells (AAS) and ontologies, then give developers common interfaces for diagnostics and industrial AI.
+
+![Factory vision linking pump assets through AAS, the MES production line, ERP inventory, CMMS maintenance and an AI-assisted control room.](docs/images/factory-overview.png)
+
+*Factory vision · Connect asset specifications (AAS), production orders (MES), inventory (ERP) and maintenance records (CMMS) so AI can help operators review decisions.*
 
 ## Pump handover
 
-**A pump starts vibrating. What did the sensor pick up, and what had maintenance done by then?**
+**Steps 01–09 run today.** Which bearing was fitted when vibration increased, and what maintenance had already been completed?
 
-Run two one-second recordings of the same simulated pump. One includes repeated impacts. The flow pairs the vibration findings with the last work order available when the samples were taken.
+![Motor-driven pump with an amber vibration sensor on the bearing housing and an enlarged cutaway of the ball bearing supporting the shaft.](docs/images/pump-assembly.png)
+
+The amber sensor measures vibration at the pump bearing housing. The inset shows the ball bearing supporting the shaft. The coupling guard is omitted for clarity.
+
+Two simulated pumps use the same bearing model at different speeds. The default flow reads local JSON. MQTT input and Eclipse BaSyx lookups are independently optional. Field accuracy has yet to be evaluated.
+
+<details>
+<summary>Compare the Inject and MQTT paths</summary>
 
 ```mermaid
-flowchart LR
-    A[Baseline] --> C[Simulate pump-01]
-    B[Bearing impacts] --> C
-    C --> D[Check bearing]
-    D --> E[Look up service history]
-    E --> F[Shift report]
+flowchart TD
+    I["Inject · pump and scenario"] --> R["Find bearing at capture time"]
+    A["AAS · local JSON or BaSyx"] --> R
+    M["MQTT · validated waveform"] --> R
+    R -->|Inject| S["Generate waveform"]
+    R -->|MQTT| V["Node-RED · analyze vibration"]
+    S --> V
+    V --> W["Select latest eligible maintenance record"]
+    W --> D["Shift report · Debug"]
+    classDef source fill:#e8f1ff,stroke:#4774aa,color:#12375f
+    classDef result fill:#dcf6ed,stroke:#168069,color:#08473b
+    class I,A,M source
+    class R,D result
 ```
+
+</details>
+
+[Flow](blueprints/pump-handover/flows.json) · [AAS sample](blueprints/pump-handover/aas.json) · [Design notes](blueprints/pump-handover/README.md)
 
 ### Run locally
 
@@ -31,24 +55,117 @@ npm start
 ```
 
 1. Open [Node-RED](http://127.0.0.1:1888) and select the **Debug** sidebar.
-2. Click the button to the left of **Baseline**, then **Bearing impacts**.
-3. Expand the two **Shift report** objects and compare `findings` and `lastService`.
+2. Click the **Baseline** and **Bearing impacts** buttons for each pump.
+3. Expand `bearing`, `findings` and `lastService` in each **Shift report**.
 
-| Input | Expected finding | Last work order at capture |
-| --- | --- | --- |
-| Baseline | Empty list | WO-102 · Inspect coupling |
-| Bearing impacts | `outer-race` at an expected frequency of 90 Hz | WO-102 · Inspect coupling |
+| Pump | Speed | Bearing | Expected BPFO | Last work order |
+| --- | --- | --- | --- | --- |
+| pump-01 | 1,500 rpm | BearingA | 90 Hz | WO-102 · Inspect coupling |
+| pump-02 | 1,200 rpm | BearingA | 72 Hz | WO-103 · Align shaft |
+
+For each pump, **Baseline** has an empty findings list and **Bearing impacts** produces an `outer-race` finding. The expected frequency stays the same across the two scenarios.
+
+### Trace one measurement
+
+This example follows the `pump-01` impact scenario with MQTT and BaSyx enabled. The waveform shows part of the one-second simulated recording.
+
+![The pump-01 MQTT frame goes through validation, BaSyx lookup and vibration analysis. The report pairs the 90 Hz outer-race finding with coupling inspection WO-102.](docs/images/flow.en.png)
 
 Why does the report leave out the bearing replacement? It happened **the next day**. [Read the design notes and adapt the flow](blueprints/pump-handover/README.md).
 
-The editor binds to localhost. Use an isolated development machine with trusted inputs. Stop it with Ctrl+C. Editor changes stay in `.runtime/flows.json`. To contribute changes, export the tab and update the [source flow](blueprints/pump-handover/flows.json).
+The editor binds to localhost. Use an isolated development machine with trusted inputs. Stop it with Ctrl+C. The first launch copies the flow to `.runtime/flows.json`. Later launches keep your edits. To reload the example, stop Node-RED, move that file to a backup location and restart. To contribute changes, export the tab and update the [source flow](blueprints/pump-handover/flows.json).
+
+### Optional MQTT input
+
+From the repository root run `docker compose up -d mqtt`, then `npm start`. If using an older runtime flow, back it up and reload as described above. In Node-RED click **Start MQTT** and wait for **Pump MQTT** to connect. In another terminal run:
+
+```sh
+node blueprints/pump-handover/publish.js pump-01 baseline
+node blueprints/pump-handover/publish.js pump-02 impacts
+```
+
+Check **Shift report** for `inputSource: mqtt` and `simulated: true`. The example publisher sends synthetic waveforms. Click **Stop MQTT** to disconnect. The original four inject buttons work with the broker off. [Message format and local broker settings](blueprints/pump-handover/README.md#mqtt-input).
+
+Expand `measurement` to check the [event ID, capture time and installation](contracts/measurement.example.json). The flow suppresses duplicate reports for the last 32 publisher IDs in memory. Each publisher invocation creates a new recording ID.
+
+### Optional Eclipse BaSyx server
+
+To use the [BaSyx AAS Environment](https://wiki.basyx.org/en/latest/content/user_documentation/basyx_components/v2/aas_environment/index.html), stop Node-RED first. Run these commands from the repository root with Docker Compose and Node.js 24. Check that the first request returns both pump shells before continuing. If startup takes a few seconds, retry the request.
+
+```sh
+docker compose up -d basyx
+curl -fsS http://127.0.0.1:18081/shells
+BASYX_URL=http://127.0.0.1:18081 npm test
+BASYX_URL=http://127.0.0.1:18081 npm start
+```
+
+[PowerShell instructions](README.ko.md#basyx). Verify `bearingSource` is `basyx` in **Shift report**. Use the current flow and this project's settings.js. After a previous installation, reload the example as described above. Stop Node-RED and run `docker compose down` to remove the demo server. The in-memory repository resets on restart.
 
 ### Already using Node-RED?
 
 Install [node-red-contrib-vibration](https://github.com/HanJaemin-kr/node-red-contrib-vibration) 0.4.0 in a local Node-RED environment and import [flows.json](blueprints/pump-handover/flows.json) via **Menu → Import**. Open Debug after deploying.
 
-### Where to contribute
+## Roadmap
 
-A useful next step is to look up the bearing by asset ID in an Asset Administration Shell (AAS). A second pump would let us compare equipment that shares the same bearing model. Later, an ontology could connect those assets to past work orders and an AI agent could cite the observations behind a handover note.
+**Phase 2 is underway.** Steps 09-B through 09-D add [measurement metadata v1.0](contracts/README.md) to each report. The next implementation is **10 · InfluxDB storage**.
 
-[Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+| Phase | Steps | Focus | Acceptance goal |
+| --- | --- | --- | --- |
+| 1 | [01 – 09](docs/ROADMAP.md#phase-1) | Pump handover | Reproduce a finding and the last eligible work order. |
+| 2 | [09-A – 11](docs/ROADMAP.md#phase-2) | Data contracts and reuse | Preserve distinct measurements and reuse the analyzer on a motor. |
+| 3 | [11-A – 11-E](docs/ROADMAP.md#phase-3) | Production and inventory | Trace an observation to a production lot and available parts. |
+| 4 | [12 – 14-A](docs/ROADMAP.md#phase-4) | Manufacturing knowledge | Validate relationships against questions with known answers. |
+| 5 | [15 – 18-A](docs/ROADMAP.md#phase-5) | Analysis and industrial AI | Compare explanations with the rule-based report and source records. |
+| 6 | [19 – 24](docs/ROADMAP.md#phase-6) | Developer ecosystem | Let another team add an integration without changing the core. |
+
+[See every step, its acceptance criteria and why the order changed](docs/ROADMAP.md).
+
+### Target architecture · planned
+
+**Which lot was running when vibration increased, and was a replacement part available?** Start with read-only samples from manufacturing execution (MES), enterprise resource planning (ERP) and maintenance management (CMMS) systems. Connections to live MES and ERP systems come later at step 22.
+
+![Pump handover architecture. Solid green arrows show the current flow. Dashed blue arrows show planned field sensing, time series, knowledge graph and AI integrations.](docs/images/architecture.en.png)
+
+Solid green arrows show the working example. Dashed blue arrows show the proposed extensions. Expand the diagram below to see where production and inventory data enter the design.
+
+<details>
+<summary>Explore MES, ERP and CMMS connections to the knowledge graph</summary>
+
+```mermaid
+flowchart TD
+    A["Sensor events + AAS"] --> C["Site mappings and shared identifiers"]
+    M["MES · orders and lots"] --> C
+    E["ERP · parts and stock"] --> C
+    W["CMMS · maintenance"] --> C
+    C -->|Measurements| T["InfluxDB · trends"] --> D["Grafana"]
+    C --> K["Knowledge graph · linked records"]
+    O["Ontologies · equipment, failure, diagnosis"] --> K
+    T --> ML["ML · anomaly score"]
+    ML --> R
+    T --> R["Read-only evidence API"]
+    K --> R
+    R --> L["Agent + LLM draft"] --> H["Human review"]
+    D --> H
+    classDef source fill:#e8f1ff,stroke:#4774aa,color:#12375f
+    classDef knowledge fill:#dcf6ed,stroke:#168069,color:#08473b
+    classDef analysis fill:#f1eaff,stroke:#7653ac,color:#41236b
+    class A,M,E,W source
+    class O,K,H knowledge
+    class ML,L analysis
+```
+
+</details>
+
+Ontologies define what equipment, failure, diagnosis and maintenance relationships mean. The graph connects actual records using those definitions. A reviewer checks the evidence behind each proposed explanation.
+
+## First contributions
+
+A [scenario proposal](.github/ISSUE_TEMPLATE/blueprint.md) can be as small as a question, synthetic inputs and an expected answer. No code is required for a proposal. Here are three starting points.
+
+| Interest | First task | Expected result |
+| --- | --- | --- |
+| Maintenance | Describe a pump without a matching work order | No last service is reported |
+| Integration | Supply three deliveries of one MQTT event | One measurement is counted |
+| Production | Provide a sample CSV at a lot changeover | The expected lot and the time rule are explicit |
+
+[Contribution guide](CONTRIBUTING.md) · [Blueprint template](blueprints/TEMPLATE.md) · [MIT license](LICENSE)

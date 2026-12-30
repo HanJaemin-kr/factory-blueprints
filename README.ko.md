@@ -1,12 +1,47 @@
 # Factory Blueprints
 
-[English](README.md) · [기여 방법](CONTRIBUTING.md)
+[English](README.md) · [실행 방법](#실행-방법) · [개발 순서](#개발-순서) · [기여 시작하기](#기여-시작하기)
 
-제조 현장에 맞게 고쳐 쓸 수 있는 Node-RED 플로우를 공유합니다. 각 예제에 샘플 데이터, 예상 결과, 설계 이유와 현장에 맞게 바꿔야 할 설정을 담습니다.
+**다른 공장의 데이터를 연결해도 같은 제조 질문에 답할 수 있을까요?** Factory Blueprints는 설비 데이터와 제조 지식을 여러 현장에서 재사용할 수 있도록 실행 예제, 샘플 데이터, 설계 근거와 테스트를 공유합니다.
 
-## 펌프 진동과 정비 이력으로 인수인계하기
+첫 예제는 펌프 교대 인수인계입니다. 장기 목표는 자산 관리 셸(AAS)과 온톨로지를 바탕으로 설비·생산·재고 기록을 연결하고, 개발자가 공통 인터페이스로 진단 도구와 AI 서비스를 만드는 것입니다.
 
-같은 펌프에서 얻은 두 가지 모의 신호를 비교합니다. 하나에는 베어링 외륜 결함을 가정한 충격이 반복됩니다. 두 결과에 측정 시점까지 완료된 가장 최근 정비 기록을 붙입니다.
+![공장 목표 구조. 펌프 설비의 AAS, 생산 라인의 MES, 창고의 ERP, 정비실의 CMMS와 AI 관제실이 연결된다.](docs/images/factory-overview.png)
+
+*공장 전체 구상 · 설비 사양(AAS), 생산 작업(MES), 재고(ERP), 정비 이력(CMMS)을 연결해 AI가 담당자의 판단을 돕는 것이 목표입니다.*
+
+## 현재 구현 · 01~09
+
+**진동이 커진 펌프에는 측정 당시 어떤 베어링이 달려 있었고, 직전에 어떤 정비를 했을까요?**
+
+![펌프와 모터를 연결한 조립체. 베어링 하우징 위의 주황색 진동 센서와 축을 지지하는 볼 베어링의 확대 단면.](docs/images/pump-assembly.png)
+
+주황색 센서는 펌프의 베어링 하우징에서 진동을 감지합니다. 확대 원은 축을 지지하는 볼 베어링입니다. 그림에서는 내부 구조를 보여주기 위해 커플링 덮개를 생략했습니다.
+
+두 가상 펌프가 같은 모델의 베어링을 서로 다른 속도로 구동합니다. 기본 예제는 로컬 JSON을 사용합니다. MQTT 수신과 Eclipse BaSyx 조회는 각각 선택할 수 있습니다. 실물 설비의 진단 정확도는 아직 검증하지 않았습니다.
+
+<details>
+<summary>직접 입력과 MQTT 경로 비교</summary>
+
+```mermaid
+flowchart TD
+    I["펌프와 신호 선택"] --> R["측정 당시 베어링 조회"]
+    A["AAS · JSON / BaSyx"] --> R
+    M["MQTT · 검증한 진동 파형"] --> R
+    R -->|직접 입력| S["모의 파형 생성"]
+    R -->|MQTT| V["Node-RED · 진동 분석"]
+    S --> V
+    V --> W["측정 당시 최근 정비"]
+    W --> D["Shift report · Debug"]
+    classDef source fill:#e8f1ff,stroke:#4774aa,color:#12375f
+    classDef result fill:#dcf6ed,stroke:#168069,color:#08473b
+    class I,A,M source
+    class R,D result
+```
+
+</details>
+
+## 실행 방법
 
 Node.js 24와 npm을 준비한 후 아래 명령을 실행하세요.
 
@@ -18,11 +53,142 @@ npm start
 ```
 
 1. [Node-RED](http://127.0.0.1:1888)에서 오른쪽 **Debug** 탭을 엽니다.
-2. **Baseline** 왼쪽 버튼을 누른 다음 **Bearing impacts** 버튼을 누릅니다.
-3. 두 **Shift report**의 `findings`와 `lastService`를 펼쳐 봅니다.
+2. 펌프별로 **Baseline**과 **Bearing impacts** 왼쪽 버튼을 누릅니다.
+3. **Shift report**의 `bearing`, `findings`, `lastService`를 펼쳐 비교합니다.
 
-기준 신호의 소견 목록은 비어 있고, 충격 신호에는 `outer-race`가 나타납니다. 예상 외륜 결함 주파수는 90Hz입니다. 두 경우 모두 최근 정비 기록은 커플링 점검 `WO-102`입니다. 베어링 교체는 측정 다음 날이라 제외됩니다.
+| 펌프 | 회전수 | 베어링 | 예상 외륜 결함 주파수 | 최근 정비 |
+| --- | --- | --- | --- | --- |
+| pump-01 | 1,500 rpm | BearingA | 90 Hz | WO-102 커플링 점검 |
+| pump-02 | 1,200 rpm | BearingA | 72 Hz | WO-103 축 정렬 |
+
+두 펌프 모두 기준 신호의 소견 목록은 비어 있고 충격 신호에만 `outer-race`가 나타납니다. 예상 주파수는 초당 회전수에 공통 베어링의 외륜 결함 차수 3.6을 곱한 값입니다. 첫 번째 펌프의 베어링 교체는 측정 다음 날이라 분석에 반영하지 않습니다.
+
+### 한 건의 측정값 따라가기
+
+아래는 MQTT와 BaSyx를 함께 사용한 `pump-01` 충격 신호 예제입니다. 파형은 1초 분량의 모의 데이터 중 일부입니다.
+
+![pump-01의 MQTT 모의 파형을 검증하고 BaSyx에서 BearingA를 조회한 뒤 90 Hz 외륜 이상 징후와 커플링 점검 WO-102를 인수인계 기록에 표시한다.](docs/images/flow.ko.png)
+
+[구조도와 확장 계획](blueprints/pump-handover/architecture.md) · [AAS 샘플](blueprints/pump-handover/aas.json)
+
+AAS 샘플이나 조회 코드를 바꿨다면 저장소 루트에서 `node blueprints/pump-handover/sync-flow.js`로 플로우에 반영한 뒤 `npm test`로 확인합니다. 첫 실행 이후에는 기존 편집 내용을 유지합니다. 예제를 다시 불러오려면 Node-RED를 종료하고 `.runtime/flows.json`을 다른 위치에 백업해 옮긴 뒤 재시작하세요.
 
 모든 데이터는 가상입니다. 진단 결과는 점검을 돕는 참고 자료입니다. 로컬 개발 환경에서 실행하고 Ctrl+C로 종료하세요. 편집기 변경은 `.runtime/flows.json`에 저장됩니다.
 
+## MQTT 진동 데이터 수집
+
+저장소 루트에서 Docker Desktop을 실행한 상태로 아래 명령을 사용합니다. 이전 플로우가 남아 있으면 먼저 위 안내에 따라 백업하고 최신 예제를 불러오세요.
+
+```powershell
+docker compose up -d mqtt
+npm start
+```
+
+1. Node-RED에서 **Start MQTT** 버튼을 누르고 **Pump MQTT**가 연결될 때까지 기다립니다.
+2. 두 번째 터미널에서 저장소 루트로 이동한 뒤 아래 명령을 실행합니다.
+
+```powershell
+node blueprints/pump-handover/publish.js pump-01 baseline
+node blueprints/pump-handover/publish.js pump-02 impacts
+```
+
+3. **Shift report**에서 `inputSource`가 `mqtt`인지 확인합니다. 예제 발행기가 만든 신호라 `simulated`는 `true`입니다. 첫 번째는 소견이 없고 두 번째는 72 Hz에서 외륜 이상 징후가 나타납니다.
+4. **Stop MQTT**로 구독을 종료합니다. 브로커만 정지하려면 `docker compose stop mqtt`를 사용합니다.
+
+브로커는 이 PC의 11883 포트에서 인증 없이 동작하는 실습용입니다. 현장에 연결할 때는 [메시지 규격](blueprints/pump-handover/README.md#mqtt-input)을 확인하세요. BaSyx와 함께 시험할 때는 두 서비스를 켜고 아래 환경 변수를 설정한 뒤 Node-RED를 한 번만 실행합니다.
+
+보고서의 `measurement`에서 [이벤트 ID와 측정 시각, 장착 기록](contracts/measurement.example.json)을 확인하세요. 최근 32건의 발행 ID를 메모리에서 비교해 중복 보고서를 걸러냅니다. 발행기를 다시 실행하면 새 측정 ID를 부여합니다.
+
+<a id="basyx"></a>
+## Eclipse BaSyx 서버에서 사양 읽기
+
+기본 실행은 로컬 JSON을 사용합니다. Docker Desktop에서 서버 모드를 시험하려면 기존 Node-RED를 종료한 후 저장소 루트의 PowerShell에서 실행합니다. 이전 버전의 플로우가 있다면 위 안내대로 백업한 뒤 새 플로우를 불러오세요.
+
+```powershell
+docker compose up -d basyx
+(Invoke-RestMethod http://127.0.0.1:18081/shells).result.idShort
+```
+
+서버가 준비될 때까지 몇 초 걸릴 수 있습니다. 두 번째 명령에서 Pump01과 Pump02가 보이면 같은 창에서 실행합니다.
+
+```powershell
+$env:BASYX_URL = "http://127.0.0.1:18081"
+npm test
+npm start
+```
+
+**Shift report**의 `bearingSource`가 `basyx`인지 확인하세요. 서버 모드는 저장소의 `settings.js`가 필요합니다. 조회에 실패하면 해당 분석을 중단하며 Debug 탭에서 오류를 확인할 수 있습니다. 서버는 메모리에 예제 데이터를 보관하므로 재시작하면 원본으로 돌아갑니다.
+
+Ctrl+C로 Node-RED를 종료한 후 아래 명령으로 서버를 정리하고 기본 모드로 돌아갑니다.
+
+```powershell
+Remove-Item Env:BASYX_URL
+docker compose down
+```
+
 [플로우 파일](blueprints/pump-handover/flows.json) · [센서 연결과 설계 근거](blueprints/pump-handover/README.md)
+
+## 개발 순서
+
+**2단계 진행 중입니다.** 09-B부터 09-D까지 [측정 데이터 규격 v1.0](contracts/README.md#한국어)을 적용했습니다. 다음 구현은 **10번 InfluxDB 저장과 조회**입니다.
+
+| 단계 | 세부 순서 | 주제 | 검증 목표 |
+| --- | --- | --- | --- |
+| 1 | [01 – 09](docs/ROADMAP.ko.md#phase-1) | 펌프 인수인계 | 진동 소견과 측정 당시 최근 정비 기록을 재현합니다. |
+| 2 | [09-A – 11](docs/ROADMAP.ko.md#phase-2) | 공통 규격과 재사용 | 서로 다른 측정값을 보존하고 모터에서도 분석기를 재사용합니다. |
+| 3 | [11-A – 11-E](docs/ROADMAP.ko.md#phase-3) | 생산·정비·재고 연결 | 측정 당시 생산 LOT와 가용 부품을 조회합니다. |
+| 4 | [12 – 14-A](docs/ROADMAP.ko.md#phase-4) | 제조 지식 체계 | 정답이 있는 현장 질문으로 지식 관계를 검증합니다. |
+| 5 | [15 – 18-A](docs/ROADMAP.ko.md#phase-5) | 분석과 산업 AI | AI 설명을 규칙 기반 보고서와 원본 기록에 대조합니다. |
+| 6 | [19 – 24](docs/ROADMAP.ko.md#phase-6) | 개발 생태계 확장 | 외부 팀이 핵심 코드 수정 없이 연동을 추가하도록 합니다. |
+
+[단계별 작업·완료 기준·순서를 바꾼 이유](docs/ROADMAP.ko.md)
+
+### 목표 구조 · 향후 계획
+
+**진동이 커졌을 때 어떤 LOT를 생산했고, 교체할 부품은 사용할 수 있었을까요?** 먼저 생산관리(MES), 전사적 자원관리(ERP), 설비보전관리(CMMS)의 샘플 기록을 읽기 전용으로 연결합니다. 실제 MES·ERP 연동은 22번에서 다룹니다.
+
+![현재 실행되는 펌프 인수인계 경로는 초록색 실선, 현장 센서·시계열·지식 그래프·AI 연동 계획은 파란색 점선으로 표시한 구조도.](docs/images/architecture.ko.png)
+
+초록색 실선은 현재 실행 경로, 파란색 점선은 펌프 예제의 확장 계획입니다. 아래 도식에서 생산·재고 기록이 추가되는 위치를 확인할 수 있습니다.
+
+<details>
+<summary>MES·ERP·CMMS와 지식 그래프 연결 구조</summary>
+
+```mermaid
+flowchart TD
+    A["센서 이벤트와 AAS"] --> C["현장별 매핑과 공통 식별자"]
+    M["MES · 생산 작업과 LOT"] --> C
+    E["ERP · 품목과 재고"] --> C
+    W["CMMS · 정비 작업"] --> C
+    C -->|측정값| T["InfluxDB · 시계열"] --> D["Grafana"]
+    C --> K["지식 그래프 · 기록 연결"]
+    O["온톨로지 · 장비, 고장, 진단"] --> K
+    T --> ML["머신러닝 · 이상 점수"]
+    ML --> R
+    T --> R["읽기 전용 근거 조회 API"]
+    K --> R
+    R --> L["에이전트 조회와 LLM 초안"] --> H["담당자 검토"]
+    D --> H
+    classDef source fill:#e8f1ff,stroke:#4774aa,color:#12375f
+    classDef knowledge fill:#dcf6ed,stroke:#168069,color:#08473b
+    classDef analysis fill:#f1eaff,stroke:#7653ac,color:#41236b
+    class A,M,E,W source
+    class O,K,H knowledge
+    class ML,L analysis
+```
+
+</details>
+
+온톨로지는 장비·고장·진단·정비 관계의 의미를 정의합니다. 지식 그래프는 그 관계로 실제 기록을 연결합니다. AI가 제시한 가설과 근거는 담당자가 검토합니다.
+
+## 기여 시작하기
+
+코드 없이도 [사례 양식](.github/ISSUE_TEMPLATE/blueprint.md)에 현장 질문, 공개 가능한 가상 입력, 기대 결과를 남길 수 있습니다. 아래는 제안 과제입니다.
+
+| 관심 분야 | 첫 과제 | 확인 방법 |
+| --- | --- | --- |
+| 설비보전 | 정비 이력이 없는 펌프 제시 | 최근 작업이 비어 있어야 함 |
+| 데이터 연동 | 같은 MQTT 메시지를 세 번 보낸 예시 작성 | 측정은 한 건으로 집계 |
+| 생산관리 | LOT 전환 시각에 측정한 CSV 예시 작성 | 어느 LOT에 속하는지 근거 명시 |
+
+[기여 방법](CONTRIBUTING.md) · [모든 예제의 공통 양식](blueprints/TEMPLATE.md) · [MIT 라이선스](LICENSE)

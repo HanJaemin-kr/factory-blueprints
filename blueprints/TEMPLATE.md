@@ -4,13 +4,13 @@ What question does the operator need to answer? Give one example of a decision t
 
 ## Try it
 
-- Link the exported flow and list the Node-RED version and palette dependencies.
+- Link the runnable example and list its runtime and dependencies. For Node-RED, include the exported flow and palette versions.
 - Describe how to run it with synthetic data and where to see the result.
 - Show one normal case and one case where the result changes or data is missing.
 
 ## Adapt it
 
-| Message property | Example | Unit or time zone | Where it comes from |
+| Input field | Example | Unit or time zone | Where it comes from |
 | --- | --- | --- | --- |
 | `msg.topic` | `pump-01` | Asset ID | Equipment register |
 
