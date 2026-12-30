@@ -1,5 +1,6 @@
 'use strict';
 
+// This function also runs inside a Node-RED Function node. Keep it self-contained.
 async function resolveBearing(source, assetId, capturedAt) {
     function one(items, match, label) {
         const hits = items.filter(match);
@@ -41,7 +42,7 @@ async function resolveBearing(source, assetId, capturedAt) {
     const spec = await dereference(one(fit.value, p => p.idShort === 'Specification', 'specification').value);
     const bpfo = Number(one(spec.submodelElements, p => p.idShort === 'BpfoOrder', 'BPFO order').value);
     if (!Number.isFinite(bpfo) || bpfo <= 0) throw new Error('Invalid BPFO order');
-    return { model: spec.idShort, specificationId: spec.id, bpfo };
+    return { installationId: fit.idShort, model: spec.idShort, specificationId: spec.id, bpfo };
 }
 
 module.exports = resolveBearing;

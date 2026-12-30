@@ -18,7 +18,7 @@ Try changing **pump-01 / Bearing impacts** in the editor to `2026-05-13T09:00:00
 
 ### Optional server reads
 
-Run `docker compose up -d basyx` and set BASYX_URL to http://127.0.0.1:18081 before starting Node-RED to load the same JSON from a read-only mount. The default port is 18081 on loopback. Set `BASYX_PORT` for Compose and use that port in `BASYX_URL` if necessary. Recreate the container after editing the fixture with `docker compose up -d --force-recreate basyx`.
+[Run BaSyx](../../README.md#optional-eclipse-basyx-server) to load the same JSON from a read-only mount. The default port is 18081 on loopback. Set `BASYX_PORT` for Compose and use that port in `BASYX_URL` if necessary. Recreate the container after editing the fixture with `docker compose up -d --force-recreate basyx`.
 
 The [reader](basyx.js) uses the sample's shell naming convention, checks the returned global asset ID in the resolver and follows the references at capture time. For each input it reads the shell, installation history and active specification. IDs in the URL use unpadded Base64URL. No connection is needed for the default embedded example.
 
@@ -26,7 +26,7 @@ A missing resource, an unexpected ID or a timeout (three seconds per request) st
 
 ### Editing the sample
 
-The JSON follows the [AAS 3.0.1 environment schema](https://github.com/admin-shell-io/aas-specs-metamodel/blob/IDTA-01001-3-0-1_schemasV3.0.9/schemas/json/aas.json). Installations and BpfoOrder are example-specific conventions. The flow embeds the JSON and resolver to stay importable without a server or filesystem access. After editing aas.json or bearing.js, run these commands from the repository root and reload the saved flow as described in the [run instructions](../../README.md#run-locally).
+The JSON follows the [AAS 3.0.1 environment schema](https://github.com/admin-shell-io/aas-specs-metamodel/blob/IDTA-01001-3-0-1_schemasV3.0.9/schemas/json/aas.json). Installations and BpfoOrder are example-specific conventions. The flow embeds the JSON and resolver to stay importable without a server or filesystem access. After editing aas.json, site.json, bearing.js, sensor.js, measurement.js or handover.js, run these commands from the repository root and reload the saved flow as described in the [run instructions](../../README.md#run-locally).
 
 ```sh
 node blueprints/pump-handover/sync-flow.js
@@ -42,6 +42,8 @@ At the sample time, the bearing in both pumps has an outer-race order of 3.6. At
 | Report field | How to read it |
 | --- | --- |
 | `assetId`, `capturedAt` | Equipment and measurement time in UTC |
+| `measurement` | [Versioned metadata](../../contracts/measurement.example.json) with ID, UTC times, location and units |
+| `inputSource` | `inject` for built-in scenarios or `mqtt` for incoming frames |
 | `bearingSource` | `local` for the embedded sample or `basyx` for server reads |
 | `bearing` | Model, specification ID and dimensionless BPFO order from the AAS |
 | `rpm`, `bpfoHz` | Shaft speed and expected outer-race frequency |
@@ -54,7 +56,27 @@ At the sample time, the bearing in both pumps has an outer-race order of 3.6. At
 
 The sample was taken at 08:00 UTC on May 12. Pump 02 was serviced half an hour earlier, and Pump 01 had a bearing replacement on May 13. A query for the latest work order alone would give misleading context. The flow filters by asset and time, then selects the latest eligible record. An inspection next to an alert does not establish its cause.
 
-
 ## MQTT input
 
-Run `docker compose up -d mqtt`, click **Start MQTT**, then run `node blueprints/pump-handover/publish.js pump-02 impacts`.
+[Start the local demo](../../README.md#optional-mqtt-input). **Start MQTT** subscribes to `plant/line-1/+/vibration` at QoS 1 on `127.0.0.1:11883`. The broker accepts anonymous clients for local tests. Use a separately configured, authenticated broker for field use. Start the subscriber before publishing. The last 32 accepted publisher IDs are checked in memory. See the [measurement contract](../../contracts/README.md) for retry and correction behavior.
+
+Send one non-retained UTF-8 JSON object per recording, under the broker's 1 MiB packet limit. For example, publish to `plant/line-1/pump-01/vibration` using the fields below. The [publisher](publish.js) generates complete test frames. The [decoder](sensor.js) rejects malformed frames and retained replays before the AAS lookup. Look for warnings in Debug.
+
+| JSON key | Example | Meaning |
+| --- | --- | --- |
+| schemaVersion | 1.0 (string) | Send together with eventId for retry detection |
+| eventId | pump-01-impacts-001 | Unique at this site, stable across retries |
+| supersedesEventId | pump-01-impacts-000 | Optional reference for a correction |
+| assetId | pump-01 | Must match the topic and the AAS asset |
+| capturedAt | 2026-05-12T08:00:00Z | Capture timestamp with seconds and timezone |
+| sampleRate | 16384 | Integer samples per second, 8001 through 65536 for this demo |
+| samples | Array of 16384 numbers | Exactly one second of evenly spaced single-axis acceleration |
+| unit | g | Acceleration unit |
+| rpm | 1500 | Positive shaft speed for this recording |
+| simulated | true | Use false only for data actually measured by a sensor |
+
+**Validate sensor frame** passes only these readings to **Resolve bearing from AAS**. The second output routes the waveform directly to **Check bearing**, keeping the original samples. Bearing parameters come from AAS. The first output keeps the built-in simulator for the four inject buttons. The MQTT input works with either local AAS data or BaSyx.
+
+Replace **Look up service history** with your work order query. Keep the asset and time filters. Store timestamps with time zones and handle missing records explicitly. If a bearing has been replaced, use the geometry of the part fitted at capture time.
+
+Choose a band that includes a resonance of the measured assembly and stays below half the sampling rate. Compare against labelled recordings at similar loads and speeds. Synthetic signals exercise the wiring and analysis rules. They do not establish field accuracy.

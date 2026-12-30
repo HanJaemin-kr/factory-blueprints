@@ -3,6 +3,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
+const Ajv = require('ajv');
+const validateEvent = new Ajv().compile(require('../contracts/measurement.schema.json'));
 const helper = require('node-red-node-test-helper');
 const nodes = [
     require('@node-red/nodes/core/network/10-mqtt.js'),
@@ -36,6 +38,7 @@ test('pump handover', { timeout: 12000 }, async t => {
         helper.getNode(inject.id).receive({});
         const [msg] = await pending;
         assert.equal(msg.payload.bearingSource, process.env.BASYX_URL ? 'basyx' : 'local');
+        assert.ok(validateEvent(msg.payload.measurement), JSON.stringify(validateEvent.errors));
         return msg.payload;
     }
 
@@ -81,6 +84,7 @@ test('pump handover', { timeout: 12000 }, async t => {
             topic: 'pump-01', capturedAt: '2026-05-13T09:00:00Z', rpm: 1500, payload: 'impacts'
         });
         const [{ payload }] = await pending;
+        assert.equal(payload.measurement.componentId, 'Fit02');
         assert.equal(payload.bearing.model, 'BearingB');
         assert.equal(payload.bpfoHz, 100);
         assert.equal(payload.lastService.workOrder, 'WO-104');
@@ -101,5 +105,30 @@ test('pump handover', { timeout: 12000 }, async t => {
         assert.equal(payload.bpfoHz, 72);
         assert.equal(payload.lastService.workOrder, 'WO-103');
         assert.ok(payload.findings.some(f => f.fault === 'outer-race'));
+    });
+    await t.test('same-time scenarios remain distinct and MQTT deliveries count once', async () => {
+        const first = await run('baseline');
+        const other = await run('impacts');
+        assert.notEqual(first.measurement.eventId, other.measurement.eventId);
+        assert.equal(first.capturedAt, other.capturedAt);
+        const input = helper.getNode(flow.find(n => n.name === 'Validate sensor frame').id);
+        const frame = require('../blueprints/pump-handover/publish')('pump-01', 'impacts');
+        const sink = helper.getNode(output.id);
+        const reports = [];
+        const collect = msg => reports.push(msg.payload);
+        sink.on('input', collect);
+        try {
+            const pending = once(sink, 'input', { signal: AbortSignal.timeout(4000) });
+            for (let i = 0; i < 3; i++) {
+                input.receive({ topic: 'plant/line-1/pump-01/vibration', payload: JSON.stringify(frame) });
+            }
+            await pending;
+            await new Promise(resolve => setTimeout(resolve, 200));
+            assert.equal(reports.length, 1);
+            assert.equal(reports[0].measurement.eventId, frame.eventId);
+            assert.ok(validateEvent(reports[0].measurement));
+        } finally {
+            sink.off('input', collect);
+        }
     });
 });

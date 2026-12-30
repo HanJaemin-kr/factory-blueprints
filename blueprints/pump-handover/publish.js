@@ -1,5 +1,7 @@
 'use strict';
 
+const { randomUUID } = require('node:crypto');
+const site = require('./site.json');
 const mqtt = require('mqtt');
 
 function sampleFrame(assetId, scenario) {
@@ -20,16 +22,16 @@ function sampleFrame(assetId, scenario) {
         const ring = 0.25 * Math.exp(-900 * age) * Math.sin(2 * Math.PI * 3000 * age);
         return Number((rotation + noise + (scenario === 'impacts' ? ring : 0)).toFixed(7));
     });
-    return { assetId, capturedAt: '2026-05-12T08:00:00Z', rpm, sampleRate, unit: 'g', simulated: true, samples };
+    return { schemaVersion: '1.0', eventId: randomUUID(), assetId, capturedAt: '2026-05-12T08:00:00Z', rpm, sampleRate, unit: 'g', simulated: true, samples };
 }
 
 async function publish(assetId = 'pump-01', scenario = 'impacts') {
     const frame = sampleFrame(assetId, scenario);
-    const topic = 'plant/line-1/' + assetId + '/vibration';
+    const topic = site.topicPrefix + '/' + assetId + '/vibration';
     const client = await mqtt.connectAsync('mqtt://127.0.0.1:11883', { reconnectPeriod: 0, connectTimeout: 3000 });
     try {
         await client.publishAsync(topic, JSON.stringify(frame), { qos: 1, retain: false });
-        console.log('Published', scenario, 'to', topic);
+        console.log('Published', scenario, 'to', topic, frame.eventId);
     } finally {
         await client.endAsync();
     }
