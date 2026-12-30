@@ -1,0 +1,122 @@
+# Roadmap and design decisions
+
+[README](../README.md) · [한국어](ROADMAP.ko.md) · [Contributing](../CONTRIBUTING.md)
+
+**A site should be able to reuse the same manufacturing question and checks with its own data.** Pump handover is the first example. The scope extends to production, quality, inventory and maintenance decisions.
+
+## Why this order
+
+| Review perspective | Constraint | Decision |
+| --- | --- | --- |
+| Data architecture | Four scenarios share just two asset and timestamp pairs. MQTT can redeliver a message. | Define event identity, provenance, capture and arrival times, versioning and retry behavior before storage. |
+| Reuse | Both pumps assume one bearing position and one input format. | Test a motor with two measurement points at 10-A. Isolate site-specific mappings. |
+| Operations | A vibration finding cannot tell a planner when a stop is possible or whether a part is available. | Introduce read-only production orders, maintenance orders and available inventory before AI. |
+| Knowledge modeling | A broad vocabulary can outgrow the queries it serves. | Collect questions and counterexamples first. Define equipment, failure, diagnosis and maintenance relationships as needed. |
+| Contributors | A maintenance specialist may have a useful counterexample without a runnable flow. | Accept scenarios, mappings, counterexamples, test results and docs independently. |
+
+Steps 01–09 run locally. Steps 09-B onward are planned.
+
+<a id="phase-1"></a>
+
+## 1. Pump handover
+
+**Acceptance check** · Baseline and impact scenarios predict 90 Hz for pump-01 and 72 Hz for pump-02. Only impacts produce an outer-race finding. Last service is WO-102 and WO-103 respectively. These checks cover integration with simulated data.
+
+| Step | Work | Status |
+| --- | --- | --- |
+| 01 | Document the pump architecture | Available |
+| 02 | Model two pump shells | Available |
+| 03 | Share bearing specifications across installations | Available |
+| 04 | Select the active fitting at capture time | Available |
+| 05 | Apply the bearing order in Node-RED | Available |
+| 06 | Test both pumps and the replacement boundary | Available |
+| 07 | Explain the model and adaptation choices | Available |
+| 08 | Read the same specification from Eclipse BaSyx | Available |
+| 09 | Validate MQTT frames and bypass the simulator | Available |
+
+<a id="phase-2"></a>
+
+## 2. Data contracts and reuse
+
+**Acceptance check** · Keep both distinct signals captured at the same instant. Count three deliveries of one event once. A recording made before a bearing replacement and received afterwards must use the old part. Reuse the analyzer for both motor positions.
+
+| Step | Work | Status |
+| --- | --- | --- |
+| 09-A | Record the vision and architecture decisions | Documented draft |
+| 09-B | Define a versioned event envelope and JSON Schema | Planned |
+| 09-C | Map site, asset, component and measurement point identifiers | Planned |
+| 09-D | Specify capture and arrival times, units, provenance, retries and corrections | Planned |
+| 09-E | Document contribution paths and checks for each type of change | Planned |
+| 10 | Store and retrieve measurements in InfluxDB | Next |
+| 10-A | Add a motor with drive-end and non-drive-end bearings | Planned |
+| 11 | Show trends, gaps and evidence in Grafana | Planned |
+
+<a id="phase-3"></a>
+
+## 3. Production and inventory
+
+**Acceptance check** · Answer the same question at two sites with different codes and time zones. Test lot boundaries, production gaps, overlapping orders and reserved stock. Flag missing or conflicting evidence. A vibration finding alone cannot establish a defect or line stoppage.
+
+| Step | Work | Status |
+| --- | --- | --- |
+| 11-A | Read sample MES production orders, lots and time intervals | Planned |
+| 11-B | Read sample ERP items, on-hand stock and reservations | Planned |
+| 11-C | Map CMMS maintenance orders and completion times separately | Planned |
+| 11-D | Map two sites with different codes and time zones | Planned |
+| 11-E | Report potentially affected orders with evidence and unknowns | Planned |
+
+<a id="phase-4"></a>
+
+## 4. Manufacturing knowledge
+
+**Acceptance check** · Pair questions about installed parts, lots and diagnostic evidence with expected answers and counterexamples. Detect incompatible units and missing references. Keep suspected faults distinct from faults confirmed by inspection.
+
+| Step | Work | Status |
+| --- | --- | --- |
+| 12 | Define shared terms for identity, time and units | Planned |
+| 12-A | Model equipment, components and installation periods | Planned |
+| 12-B | Define failure modes and applicable components | Planned |
+| 12-C | Link observations, methods, evidence and hypotheses | Planned |
+| 12-D | Link maintenance actions and confirmed outcomes | Planned |
+| 12-E | Model the required production and material terms | Planned |
+| 13 | Map AAS properties and semantic identifiers to ontology terms | Planned |
+| 13-A | Check required relationships and units with SHACL | Planned |
+| 14 | Query linked records through a knowledge graph | Planned |
+| 14-A | Automate manufacturing questions and counterexamples | Planned |
+
+<a id="phase-5"></a>
+
+## 5. Analysis and industrial AI
+
+**Acceptance check** · Compare AI drafts with the rule-based report for the same cases. Track errors and review time. Trace factual claims to source IDs and timestamps, and test whether the model guesses when data is missing. Leave scheduling and purchasing decisions to the reviewer.
+
+| Step | Work | Status |
+| --- | --- | --- |
+| 15 | Define the diagnostic analyzer interface | Planned |
+| 15-A | Compare ML anomaly detection with a rule-based baseline | Planned |
+| 16 | Expose evidence through a read-only API | Planned |
+| 16-A | Expose selected queries as agent tools via MCP | Planned |
+| 17 | Test one manufacturing agent across domains | Planned |
+| 18 | Generate an LLM handover draft with source references | Planned |
+| 18-A | Evaluate factual errors, missing evidence and review time | Planned |
+
+<a id="phase-6"></a>
+
+## 6. Developer ecosystem
+
+**Acceptance check** · An external contributor adds a new site mapping without changing the shared analyzer. Extract SDKs and modules where several integrations need them. Report field evaluation separately from synthetic checks.
+
+| Step | Work | Status |
+| --- | --- | --- |
+| 19 | Build Python and JavaScript SDKs for recurring use cases | Planned |
+| 20 | Test third-party module compatibility | Planned |
+| 21 | Publish a searchable blueprint catalog | Planned |
+| 22 | Connect real MES and ERP systems through adapters | Planned |
+| 23 | Extend the examples to other industries | Planned |
+| 24 | Document field results and limitations with permission | Planned |
+
+## Contributor and field review
+
+Early targets are two of three new users reproducing a result unaided in 15 minutes and one contributor adding a site mapping without changing the analyzer. These are proposed checks and have yet to be measured.
+
+Review the handover now and again after adding production and inventory in phase 3. Ask which missing detail could change a decision. For example, an available standby pump might change the response to the same finding. With permission, turn feedback into synthetic [cases with expected answers and counterexamples](../.github/ISSUE_TEMPLATE/blueprint.md).
