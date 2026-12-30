@@ -1,0 +1,6 @@
+{
+  "siteId": "factory-01",
+  "lineId": "line-1",
+  "measurementPointId": "pump-bearing-radial",
+  "topicPrefix": "plant/line-1"
+}
