@@ -1,0 +1,23 @@
+{
+  "assetAdministrationShells": [
+    {
+      "modelType": "AssetAdministrationShell",
+      "id": "urn:factory-blueprints:shell:pump-01",
+      "idShort": "Pump01",
+      "assetInformation": {
+        "assetKind": "Instance",
+        "globalAssetId": "urn:factory-blueprints:asset:pump-01"
+      }
+    },
+    {
+      "modelType": "AssetAdministrationShell",
+      "id": "urn:factory-blueprints:shell:pump-02",
+      "idShort": "Pump02",
+      "assetInformation": {
+        "assetKind": "Instance",
+        "globalAssetId": "urn:factory-blueprints:asset:pump-02"
+      }
+    }
+  ],
+  "submodels": []
+}
