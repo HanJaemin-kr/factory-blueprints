@@ -11,6 +11,9 @@ if (!fs.existsSync(flowFile)) {
 }
 
 module.exports = {
+    functionGlobalContext: process.env.BASYX_URL ? {
+        readBasyx: require('./blueprints/pump-handover/basyx')(process.env.BASYX_URL)
+    } : {},
     userDir,
     flowFile,
     uiHost: '127.0.0.1',

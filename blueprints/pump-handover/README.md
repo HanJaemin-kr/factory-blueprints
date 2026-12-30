@@ -16,6 +16,14 @@ The [AAS environment](aas.json) contains two pump shells. The lookup maps the lo
 
 Try changing **pump-01 / Bearing impacts** in the editor to `2026-05-13T09:00:00Z` for `capturedAt`. At 1,500 rpm the report should now show BearingB, 100 Hz and WO-104. Pump 02 still uses BearingA.
 
+### Optional server reads
+
+Run `docker compose up -d basyx` and set BASYX_URL to http://127.0.0.1:18081 before starting Node-RED to load the same JSON from a read-only mount. The default port is 18081 on loopback. Set `BASYX_PORT` for Compose and use that port in `BASYX_URL` if necessary. Recreate the container after editing the fixture with `docker compose up -d --force-recreate basyx`.
+
+The [reader](basyx.js) uses the sample's shell naming convention, checks the returned global asset ID in the resolver and follows the references at capture time. For each input it reads the shell, installation history and active specification. IDs in the URL use unpadded Base64URL. No connection is needed for the default embedded example.
+
+A missing resource, an unexpected ID or a timeout (three seconds per request) stops the report. Inspect Debug and `docker compose logs basyx`. Clear BASYX_URL and restart Node-RED to choose the local source explicitly. Both modes still use synthetic waveforms and sample maintenance records.
+
 ### Editing the sample
 
 The JSON follows the [AAS 3.0.1 environment schema](https://github.com/admin-shell-io/aas-specs-metamodel/blob/IDTA-01001-3-0-1_schemasV3.0.9/schemas/json/aas.json). Installations and BpfoOrder are example-specific conventions. The flow embeds the JSON and resolver to stay importable without a server or filesystem access. After editing aas.json or bearing.js, run these commands from the repository root and reload the saved flow as described in the [run instructions](../../README.md#run-locally).
@@ -34,6 +42,7 @@ At the sample time, the bearing in both pumps has an outer-race order of 3.6. At
 | Report field | How to read it |
 | --- | --- |
 | `assetId`, `capturedAt` | Equipment and measurement time in UTC |
+| `bearingSource` | `local` for the embedded sample or `basyx` for server reads |
 | `bearing` | Model, specification ID and dimensionless BPFO order from the AAS |
 | `rpm`, `bpfoHz` | Shaft speed and expected outer-race frequency |
 | `bpfoRatio` | Amplitude relative to the local background, not a probability |

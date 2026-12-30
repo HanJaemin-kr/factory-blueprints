@@ -1,0 +1,12 @@
+name: factory-blueprints
+services:
+  basyx:
+    image: eclipsebasyx/aas-environment@sha256:cfb4fd6aa74e0e12240e772b16eee52e22c8a848f5f657466a88bba6f94b3295
+    ports:
+      - "127.0.0.1:${BASYX_PORT:-18081}:8081"
+    environment:
+      SERVER_PORT: "8081"
+      BASYX_BACKEND: InMemory
+      BASYX_ENVIRONMENT: file:/application/aas/
+    volumes:
+      - ./blueprints/pump-handover/aas.json:/application/aas/pumps.json:ro

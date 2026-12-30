@@ -13,6 +13,10 @@ const nodes = [
 helper.init(require.resolve('node-red'));
 
 test('pump handover', { timeout: 12000 }, async t => {
+    if (process.env.BASYX_URL) {
+        const createReader = require('../blueprints/pump-handover/basyx');
+        helper.settings({ functionGlobalContext: { readBasyx: createReader(process.env.BASYX_URL) } });
+    }
     const flow = require('../blueprints/pump-handover/flows.json');
     const output = flow.find(n => n.type === 'debug');
     assert.ok(output, 'the example must expose its report in Debug');
@@ -30,6 +34,7 @@ test('pump handover', { timeout: 12000 }, async t => {
         const pending = once(helper.getNode(output.id), 'input', { signal: AbortSignal.timeout(4000) });
         helper.getNode(inject.id).receive({});
         const [msg] = await pending;
+        assert.equal(msg.payload.bearingSource, process.env.BASYX_URL ? 'basyx' : 'local');
         return msg.payload;
     }
 
