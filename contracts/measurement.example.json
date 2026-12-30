@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "eventType": "measurement.vibration",
+  "eventId": "pump-01-impacts-001",
+  "idOrigin": "publisher",
+  "siteId": "factory-01",
+  "lineId": "line-1",
+  "assetId": "pump-01",
+  "componentId": "Fit01",
+  "measurementPointId": "pump-bearing-radial",
+  "capturedAt": "2026-05-12T08:00:00.000Z",
+  "receivedAt": "2026-05-12T08:00:02.000Z",
+  "inputSource": "mqtt",
+  "simulated": true,
+  "sampleRateHz": 16384,
+  "sampleCount": 16384,
+  "accelerationUnit": "g",
+  "rpm": 1500
+}
