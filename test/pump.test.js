@@ -24,8 +24,8 @@ test('pump handover', { timeout: 12000 }, async t => {
     });
     await helper.load(nodes, flow);
 
-    async function run(scenario) {
-        const inject = flow.find(n => n.type === 'inject' && n.payload === scenario);
+    async function run(scenario, assetId = 'pump-01') {
+        const inject = flow.find(n => n.type === 'inject' && n.payload === scenario && n.topic === assetId);
         assert.ok(inject, 'missing scenario: ' + scenario);
         const pending = once(helper.getNode(output.id), 'input', { signal: AbortSignal.timeout(4000) });
         helper.getNode(inject.id).receive({});
@@ -50,5 +50,33 @@ test('pump handover', { timeout: 12000 }, async t => {
         assert.equal(report.lastService.workOrder, 'WO-102');
         assert.equal(report.lastService.assetId, report.assetId);
         assert.ok(Date.parse(report.lastService.at) <= Date.parse(report.capturedAt));
+    });
+    await t.test('both pumps use the same bearing but different speeds and work orders', async () => {
+        const first = await run('impacts');
+        const second = await run('impacts', 'pump-02');
+        assert.equal(second.assetId, 'pump-02');
+        assert.equal(second.bearing.model, 'BearingA');
+        assert.equal(second.bearing.bpfo, 3.6);
+        assert.deepEqual(first.bearing, second.bearing);
+        assert.equal(second.rpm, 1200);
+        assert.equal(second.bpfoHz, 72);
+        assert.ok(second.findings.some(f => f.fault === 'outer-race'));
+        assert.equal(second.lastService.workOrder, 'WO-103');
+        const baseline = await run('baseline', 'pump-02');
+        assert.deepEqual(baseline.findings, []);
+        assert.equal(baseline.bpfoHz, 72);
+        assert.deepEqual(baseline.lastService, second.lastService);
+    });
+    await t.test('a capture at replacement uses the new order and work order together', async () => {
+        const lookup = flow.find(n => n.name === 'Resolve bearing from AAS');
+        const pending = once(helper.getNode(output.id), 'input', { signal: AbortSignal.timeout(4000) });
+        helper.getNode(lookup.id).receive({
+            topic: 'pump-01', capturedAt: '2026-05-13T09:00:00Z', rpm: 1500, payload: 'impacts'
+        });
+        const [{ payload }] = await pending;
+        assert.equal(payload.bearing.model, 'BearingB');
+        assert.equal(payload.bpfoHz, 100);
+        assert.equal(payload.lastService.workOrder, 'WO-104');
+        assert.ok(payload.findings.some(f => f.fault === 'outer-race'));
     });
 });
