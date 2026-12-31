@@ -12,7 +12,7 @@ The first example covers pump handover. Our goal is to connect equipment, produc
 
 ## Pump handover
 
-**Steps 01 through 10-A run today.** Which bearing was fitted when vibration increased, and what maintenance had already been completed?
+**Steps 01 through 11 run today.** Which bearing was fitted when vibration increased, and what maintenance had already been completed?
 
 ![Motor-driven pump with an amber vibration sensor on the bearing housing and an enlarged cutaway of the ball bearing supporting the shaft.](docs/images/pump-assembly.png)
 
@@ -142,9 +142,31 @@ npm run test:influx
 
 Storage mode emits the report after a successful write. On failure check Debug and resend the event. Stop the database with `docker compose --env-file .env.influx -p factory-step10 stop influx` to retain data. See [storage limits](contracts/README.md#delivery-and-correction-rules).
 
+### Explore the Grafana dashboard
+
+Create `.env.influx` as described above. Run `npm run grafana:init` only once. Keep `.env.grafana` private. It contains a bucket-scoped read token and the Grafana admin password. Local users can view the demo bucket without signing in. Use synthetic data only.
+
+~~~sh
+docker compose -p factory-step10 --env-file .env.influx up -d --wait influx
+npm run grafana:init
+npm run grafana:seed
+docker compose -p factory-step10 --env-file .env.influx up -d grafana
+npm run test:grafana
+~~~
+
+[Open Grafana](http://127.0.0.1:13000/d/factory-handover/overview) and switch **Asset / point** between both pumps and both motor ends. The default hour begins at 09:00 UTC on May 12, 2026. Include 08:00 UTC to see the earlier Inject examples.
+
+![Motor drive end showing ten reports, seven findings, two empty windows and service WO-201](docs/images/grafana.png)
+
+- Blue shows the five-minute mean BPFO signal-to-background ratio. Green counts reports. The 09:25 and 09:30 windows are deliberately empty. Missing reports alone cannot establish sensor failure.
+- Match the event in **Shift evidence** to **Source reports**. Hover over **Report** and click the eye icon to inspect the stored JSON, including evidence and warnings. Each table shows up to 100 recent rows.
+- The seed sends synthetic frames through the MQTT input path without a broker. It writes 40 reports with repeatable IDs. The checks assume only those fixtures in the demo hour.
+
+Stop with `docker compose -p factory-step10 --env-file .env.influx stop grafana influx`.
+
 ## Roadmap
 
-The next step is **11**.
+The next step is **11-A**.
 
 | Phase | Steps | Focus | Acceptance goal |
 | --- | --- | --- | --- |

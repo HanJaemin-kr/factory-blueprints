@@ -20,6 +20,7 @@ flowchart LR
     W["샘플 작업 지시서"] --> H
     H -->|기본| O["Shift report · Debug"]
     H -->|저장 모드| T["InfluxDB 2.7"] -->|쓰기 성공| O
+    T --> G["Grafana · 측정 추세와 정비 근거"]
     T --> Q2["최근 20건 조회"]
 ```
 
@@ -33,7 +34,7 @@ Each pump references a model through its own installation record. At the example
 flowchart LR
     S[Sensor] -.-> M[MQTT] --> N[Node-RED]
     A[AAS / BaSyx] -->|Bearing specification| N
-    N --> T[InfluxDB] -.-> G[Grafana]
+    N --> T[InfluxDB] --> G[Grafana]
     T -.-> ML[Anomaly detection]
     A -.-> K[Knowledge graph]
     O[Ontology] -.-> K

@@ -10,7 +10,7 @@
 
 *공장 전체 구상 · 설비 사양(AAS), 생산 작업(MES), 재고(ERP), 정비 이력(CMMS)을 연결해 AI가 담당자의 판단을 돕는 것이 목표입니다.*
 
-## 현재 구현 · 01부터 10-A까지
+## 현재 구현 · 01부터 11까지
 
 **진동이 커진 펌프에는 측정 당시 어떤 베어링이 달려 있었고, 직전에 어떤 정비를 했을까요?**
 
@@ -167,9 +167,31 @@ npm run test:influx
 
 저장 모드에서는 쓰기가 성공해야 보고서가 출력됩니다. 실패하면 Debug에서 원인을 확인하고 같은 이벤트를 다시 보내세요. 종료 시 `docker compose --env-file .env.influx -p factory-step10 stop influx`로 데이터를 보존합니다. [저장 규칙과 제약](contracts/README.md#한국어)을 확인하세요.
 
+## Grafana에서 측정 추세와 정비 이력 확인
+
+위 InfluxDB 설정으로 `.env.influx`를 만든 뒤 실행하세요. `npm run grafana:init`은 최초 한 번만 실행합니다. `.env.grafana`에는 데모 버킷 읽기 전용 토큰과 Grafana 관리자 암호가 들어 있습니다. 두 파일 모두 공유하지 마세요. 로컬 PC에서는 로그인 없이 데모 버킷을 조회할 수 있으므로 모의 데이터 전용으로 사용하세요.
+
+~~~sh
+docker compose -p factory-step10 --env-file .env.influx up -d --wait influx
+npm run grafana:init
+npm run grafana:seed
+docker compose -p factory-step10 --env-file .env.influx up -d grafana
+npm run test:grafana
+~~~
+
+[Grafana 열기](http://127.0.0.1:13000/d/factory-handover/overview)에서 **Asset / point**를 바꾸며 펌프 두 대와 모터 양쪽을 비교하세요. 첫 화면은 2026년 5월 12일 UTC 09시 한 시간입니다. 기존 버튼 예제는 UTC 08시가 포함되도록 시간 범위를 바꿔 확인합니다.
+
+![모터 구동측의 보고서 10건, 소견 7건, 비어 있는 5분 구간 2개와 정비 이력 WO-201](docs/images/grafana.png)
+
+- 파란 선은 외륜 주파수에서 배경 대비 신호 비율의 5분 평균입니다. 녹색 막대는 같은 구간의 보고서 수입니다. 09시 25분과 30분은 의도적으로 비웠습니다. 결측만으로 센서 고장을 판단할 수 없습니다.
+- **Shift evidence**의 이벤트 ID를 아래 **Source reports**에서 찾으세요. **Report** 셀에 마우스를 올리고 눈 아이콘을 누르면 진단 근거와 경고가 담긴 원본 JSON이 열립니다. 두 표는 각각 최근 100건까지 표시합니다.
+- 예제는 브로커 없이 MQTT 입력 경로에 모의 파형을 보내 40건을 저장합니다. 같은 예제를 다시 실행해도 중복 저장되지 않습니다. 검증은 해당 시간대에 예제만 있는 상태를 가정합니다.
+
+종료할 때는 `docker compose -p factory-step10 --env-file .env.influx stop grafana influx`를 실행합니다.
+
 ## 개발 순서
 
-다음 단계는 **11**입니다.
+다음 단계는 **11-A**입니다.
 
 | 단계 | 세부 순서 | 주제 | 검증 목표 |
 | --- | --- | --- | --- |

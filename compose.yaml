@@ -36,6 +36,29 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+  grafana:
+    profiles: ["storage"]
+    image: grafana/grafana-oss@sha256:5dad0df181cb644a14e13617b913b261a54f7d4fd4510721dba420929f35bea2
+    depends_on:
+      influx:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:13000:3000"
+    env_file:
+      - path: .env.grafana
+        required: false
+    entrypoint: ["/bin/sh", "-ec", 'test -n "$$GF_SECURITY_ADMIN_PASSWORD" && test -n "$$HANDOVER_READ_TOKEN" || exit 1; exec /run.sh']
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/blueprints/handover.json
+    volumes:
+      - ./blueprints/pump-handover/grafana/datasource.yaml:/etc/grafana/provisioning/datasources/handover.yaml:ro
+      - ./blueprints/pump-handover/grafana/provider.yaml:/etc/grafana/provisioning/dashboards/handover.yaml:ro
+      - ./blueprints/pump-handover/grafana/handover.json:/var/lib/blueprints/handover.json:ro
 volumes:
   influx-data:
   influx-config:

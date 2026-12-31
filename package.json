@@ -12,7 +12,10 @@
     "influx:init": "node blueprints/pump-handover/influx.js init",
     "start:influx": "node --env-file=.env.influx node_modules/node-red/red.js --userDir .runtime --settings ./settings.js",
     "influx:read": "node --env-file=.env.influx blueprints/pump-handover/influx.js",
-    "test:influx": "node --env-file=.env.influx --test test/pump.test.js test/influx.test.js"
+    "test:influx": "node --env-file=.env.influx --test test/pump.test.js test/influx.test.js",
+    "grafana:init": "node --env-file=.env.influx blueprints/pump-handover/grafana/init.js",
+    "grafana:seed": "node --env-file=.env.influx blueprints/pump-handover/grafana/seed.js",
+    "test:grafana": "node --env-file=.env.grafana --test test/grafana.test.js"
   },
   "dependencies": {
     "@influxdata/influxdb-client": "1.35.0",
