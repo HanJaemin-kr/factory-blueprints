@@ -10,7 +10,7 @@
 
 *공장 전체 구상 · 설비 사양(AAS), 생산 작업(MES), 재고(ERP), 정비 이력(CMMS)을 연결해 AI가 담당자의 판단을 돕는 것이 목표입니다.*
 
-## 현재 구현 · 01~09
+## 현재 구현 · 01부터 10까지
 
 **진동이 커진 펌프에는 측정 당시 어떤 베어링이 달려 있었고, 직전에 어떤 정비를 했을까요?**
 
@@ -25,7 +25,7 @@
 
 ```mermaid
 flowchart TD
-    I["펌프와 신호 선택"] --> R["측정 당시 베어링 조회"]
+    I["설비·측정 위치·신호 선택"] --> R["측정 당시 베어링 조회"]
     A["AAS · JSON / BaSyx"] --> R
     M["MQTT · 검증한 진동 파형"] --> R
     R -->|직접 입력| S["모의 파형 생성"]
@@ -128,9 +128,28 @@ docker compose down
 
 [플로우 파일](blueprints/pump-handover/flows.json) · [센서 연결과 설계 근거](blueprints/pump-handover/README.md)
 
+## InfluxDB 저장과 조회 · 선택 사항
+
+기본 실행은 DB 없이 동작합니다. 저장을 시험하려면 Node-RED를 종료하고 최신 플로우를 불러오세요. Docker를 실행하고 저장소 루트에서 아래 명령을 실행합니다. 첫 줄은 최초 한 번만 실행하세요. 이미 생성한 `.env.influx`는 로컬 관리자 암호와 토큰이 들어 있으므로 보관하고 공유하지 마세요.
+
+~~~sh
+npm run influx:init
+docker compose --env-file .env.influx -p factory-step10 up -d --wait influx
+npm run start:influx
+~~~
+
+**pump-01**의 **Baseline**과 **Bearing impacts**를 한 번씩 실행한 뒤 다른 터미널에서 아래 명령으로 확인합니다. 첫 명령은 측정 시각 기준 최근 20건을 조회합니다. 두 보고서의 `capturedAt`은 같고 `eventId`는 달라야 합니다. 두 번째 명령은 같은 DB에 테스트 데이터를 추가하므로 Node-RED를 먼저 종료하세요.
+
+~~~sh
+npm run influx:read -- pump-01
+npm run test:influx
+~~~
+
+저장 모드에서는 쓰기가 성공해야 보고서가 출력됩니다. 실패하면 Debug에서 원인을 확인하고 같은 이벤트를 다시 보내세요. 종료 시 `docker compose --env-file .env.influx -p factory-step10 stop influx`로 데이터를 보존합니다. [저장 규칙과 제약](contracts/README.md#한국어)을 확인하세요.
+
 ## 개발 순서
 
-**2단계 진행 중입니다.** 09-B부터 09-D까지 [측정 데이터 규격 v1.0](contracts/README.md#한국어)을 적용했습니다. 다음 구현은 **10번 InfluxDB 저장과 조회**입니다.
+다음 단계는 **10-A**입니다.
 
 | 단계 | 세부 순서 | 주제 | 검증 목표 |
 | --- | --- | --- | --- |

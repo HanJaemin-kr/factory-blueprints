@@ -1,12 +1,12 @@
 'use strict';
 
 function buildHandover(msg, context, acceptDelivery) {
-    if (msg.measurement.idOrigin === 'publisher') {
+    if (acceptDelivery && msg.measurement.idOrigin === 'publisher') {
         const recent = context.get('recent') || [];
         if (!acceptDelivery(recent, msg.measurement, msg.deliveryContent)) return null;
         context.set('recent', recent);
-        delete msg.deliveryContent;
     }
+    delete msg.deliveryContent;
     const result = msg.payload;
     const bpfo = result.bearing?.BPFO;
     msg.payload = {

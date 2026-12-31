@@ -47,7 +47,12 @@ function syncFlow(flow) {
     flow.find(n => n.name === 'Build handover').func = [
         acceptDelivery.toString(),
         buildHandover.toString(),
-        'return buildHandover(msg, context, acceptDelivery);'
+        "const store = global.get('storeReport');",
+        "if (!store && env.get('BLUEPRINT_INFLUX_URL')) throw new Error('Storage needs the project settings.js');",
+        'if (!store) return buildHandover(msg, context, acceptDelivery);',
+        'const content = msg.deliveryContent;',
+        'const report = buildHandover(msg);',
+        'return await store(report.payload, content) ? report : null;'
     ].join('\n');
     return flow;
 }

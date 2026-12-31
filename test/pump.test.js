@@ -16,10 +16,15 @@ const nodes = [
 helper.init(require.resolve('node-red'));
 
 test('pump handover', { timeout: 12000 }, async t => {
+    const globals = {};
+    if (process.env.BLUEPRINT_INFLUX_URL) {
+        globals.storeReport = require('../blueprints/pump-handover/influx')().store;
+    }
     if (process.env.BASYX_URL) {
         const createReader = require('../blueprints/pump-handover/basyx');
-        helper.settings({ functionGlobalContext: { readBasyx: createReader(process.env.BASYX_URL) } });
+        globals.readBasyx = createReader(process.env.BASYX_URL);
     }
+    helper.settings({ functionGlobalContext: globals });
     const flow = require('../blueprints/pump-handover/flows.json');
     const output = flow.find(n => n.type === 'debug');
     assert.ok(output, 'the example must expose its report in Debug');

@@ -12,7 +12,7 @@ The first example covers pump handover. Our goal is to connect equipment, produc
 
 ## Pump handover
 
-**Steps 01–09 run today.** Which bearing was fitted when vibration increased, and what maintenance had already been completed?
+**Steps 01 through 10 run today.** Which bearing was fitted when vibration increased, and what maintenance had already been completed?
 
 ![Motor-driven pump with an amber vibration sensor on the bearing housing and an enlarged cutaway of the ball bearing supporting the shaft.](docs/images/pump-assembly.png)
 
@@ -25,7 +25,7 @@ Two simulated pumps use the same bearing model at different speeds. The default 
 
 ```mermaid
 flowchart TD
-    I["Inject · pump and scenario"] --> R["Find bearing at capture time"]
+    I["Inject · asset, point and scenario"] --> R["Find bearing at capture time"]
     A["AAS · local JSON or BaSyx"] --> R
     M["MQTT · validated waveform"] --> R
     R -->|Inject| S["Generate waveform"]
@@ -105,9 +105,28 @@ BASYX_URL=http://127.0.0.1:18081 npm start
 
 Install [node-red-contrib-vibration](https://github.com/HanJaemin-kr/node-red-contrib-vibration) 0.4.0 in a local Node-RED environment and import [flows.json](blueprints/pump-handover/flows.json) via **Menu → Import**. Open Debug after deploying.
 
+### Optional InfluxDB storage
+
+The default flow runs offline. Stop Node-RED and reload the latest example as described above. With Docker running, execute these commands from the repository root. Run the first command only once. Keep `.env.influx` private and retain it with the demo volumes. It contains the local admin password and token.
+
+~~~sh
+npm run influx:init
+docker compose --env-file .env.influx -p factory-step10 up -d --wait influx
+npm run start:influx
+~~~
+
+Run **Baseline** and **Bearing impacts** for **pump-01**. In another terminal read the latest 20 reports by capture time. Look for two distinct `eventId` values with the same `capturedAt`. Stop Node-RED before the second command, which writes test records to the same demo bucket.
+
+~~~sh
+npm run influx:read -- pump-01
+npm run test:influx
+~~~
+
+Storage mode emits the report after a successful write. On failure check Debug and resend the event. Stop the database with `docker compose --env-file .env.influx -p factory-step10 stop influx` to retain data. See [storage limits](contracts/README.md#delivery-and-correction-rules).
+
 ## Roadmap
 
-**Phase 2 is underway.** Steps 09-B through 09-D add [measurement metadata v1.0](contracts/README.md) to each report. The next implementation is **10 · InfluxDB storage**.
+The next step is **10-A**.
 
 | Phase | Steps | Focus | Acceptance goal |
 | --- | --- | --- | --- |

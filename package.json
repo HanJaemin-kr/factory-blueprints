@@ -8,9 +8,14 @@
   },
   "scripts": {
     "start": "node-red --userDir .runtime --settings ./settings.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "influx:init": "node blueprints/pump-handover/influx.js init",
+    "start:influx": "node --env-file=.env.influx node_modules/node-red/red.js --userDir .runtime --settings ./settings.js",
+    "influx:read": "node --env-file=.env.influx blueprints/pump-handover/influx.js",
+    "test:influx": "node --env-file=.env.influx --test test/pump.test.js test/influx.test.js"
   },
   "dependencies": {
+    "@influxdata/influxdb-client": "1.35.0",
     "node-red": "5.0.12",
     "node-red-contrib-vibration": "0.4.0"
   },

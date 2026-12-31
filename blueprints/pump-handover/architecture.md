@@ -15,9 +15,11 @@ flowchart LR
     R -->|MQTT 파형| D
     R -->|모의 입력| S["기준 또는 충격 신호 생성"]
     S --> D["Node-RED 진동 분석"]
-    D --> H["설비 ID와 측정 시각으로 정비 조회"]
+    D --> H["설비·측정 위치·측정 시각으로 정비 조회"]
     W["샘플 작업 지시서"] --> H
-    H --> O["Shift report · Debug"]
+    H -->|기본| O["Shift report · Debug"]
+    H -->|저장 모드| T["InfluxDB 2.7"] -->|쓰기 성공| O
+    T --> Q2["최근 20건 조회"]
 ```
 
 Each pump references a model through its own installation record. At the example capture time both reference BearingA. The same order gives different frequencies at different speeds. [Run the comparison](../../README.md#run-locally).
@@ -30,7 +32,7 @@ Each pump references a model through its own installation record. At the example
 flowchart LR
     S[Sensor] -.-> M[MQTT] --> N[Node-RED]
     A[AAS / BaSyx] -->|Bearing specification| N
-    N -.-> T[InfluxDB] -.-> G[Grafana]
+    N --> T[InfluxDB] -.-> G[Grafana]
     T -.-> ML[Anomaly detection]
     A -.-> K[Knowledge graph]
     O[Ontology] -.-> K
