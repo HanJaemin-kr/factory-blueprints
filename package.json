@@ -16,7 +16,8 @@
     "grafana:init": "node --env-file=.env.influx blueprints/pump-handover/grafana/init.js",
     "grafana:seed": "node --env-file=.env.influx blueprints/pump-handover/grafana/seed.js",
     "test:grafana": "node --env-file=.env.grafana --test test/grafana.test.js",
-    "mes:lookup": "node blueprints/pump-handover/mes.js"
+    "mes:lookup": "node blueprints/pump-handover/mes.js",
+    "erp:lookup": "node blueprints/pump-handover/erp.js"
   },
   "dependencies": {
     "@influxdata/influxdb-client": "1.35.0",

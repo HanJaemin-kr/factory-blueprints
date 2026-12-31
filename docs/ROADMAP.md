@@ -14,7 +14,7 @@
 | Knowledge modeling | A broad vocabulary can outgrow the queries it serves. | Collect questions and counterexamples first. Define equipment, failure, diagnosis and maintenance relationships as needed. |
 | Contributors | A maintenance specialist may have a useful counterexample without a runnable flow. | Accept scenarios, mappings, counterexamples, test results and docs independently. |
 
-Steps 01 through 11-A are available.
+Steps 01 through 11-B are available.
 
 <a id="phase-1"></a>
 
@@ -60,8 +60,8 @@ Steps 01 through 11-A are available.
 | Step | Work | Status |
 | --- | --- | --- |
 | 11-A | Read sample MES production orders, lots and time intervals | Available |
-| 11-B | Read sample ERP items, on-hand stock and reservations | Next |
-| 11-C | Map CMMS maintenance orders and completion times separately | Planned |
+| 11-B | Read sample ERP items, on-hand stock and reservations | Available |
+| 11-C | Map CMMS maintenance orders and completion times separately | Next |
 | 11-D | Map two sites with different codes and time zones | Planned |
 | 11-E | Report potentially affected orders with evidence and unknowns | Planned |
 

@@ -1,0 +1,80 @@
+{
+  "siteId": "factory-01",
+  "warehouseId": "MRO-01",
+  "items": [
+    {
+      "specificationId": "urn:factory-blueprints:bearing:A",
+      "itemId": "BRG-A",
+      "unit": "EA"
+    },
+    {
+      "specificationId": "urn:factory-blueprints:bearing:B",
+      "itemId": "BRG-B",
+      "unit": "EA"
+    }
+  ],
+  "snapshots": [
+    {
+      "snapshotId": "STOCK-01",
+      "start": "2026-05-12T07:30:00Z",
+      "end": "2026-05-12T09:00:00Z",
+      "balances": [
+        {
+          "itemId": "BRG-A",
+          "unit": "EA",
+          "onHand": 8,
+          "reservations": [
+            {
+              "reservationId": "RES-1A1",
+              "quantity": 3
+            },
+            {
+              "reservationId": "RES-1A2",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "itemId": "BRG-B",
+          "unit": "EA",
+          "onHand": 2,
+          "reservations": [
+            {
+              "reservationId": "RES-1B1",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "snapshotId": "STOCK-02",
+      "start": "2026-05-12T09:00:00Z",
+      "end": "2026-05-13T10:00:00Z",
+      "balances": [
+        {
+          "itemId": "BRG-A",
+          "unit": "EA",
+          "onHand": 3,
+          "reservations": [
+            {
+              "reservationId": "RES-2A1",
+              "quantity": 3
+            }
+          ]
+        },
+        {
+          "itemId": "BRG-B",
+          "unit": "EA",
+          "onHand": 4,
+          "reservations": [
+            {
+              "reservationId": "RES-2B1",
+              "quantity": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

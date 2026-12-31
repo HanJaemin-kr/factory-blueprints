@@ -10,6 +10,8 @@ const site = require('./site.json');
 const productionAt = require('./mes');
 const snapshot = require('./mes.json');
 const timestamp = require('./timestamp');
+const inventoryAt = require('./erp');
+const inventory = require('./erp.json');
 const environment = require('./aas.json');
 
 // Bundle the same data and resolver for Menu > Import without filesystem access.
@@ -55,6 +57,13 @@ function syncFlow(flow) {
         productionAt.toString(),
         'const snapshot = ' + JSON.stringify(snapshot) + ';',
         'msg.production = productionAt(snapshot, msg.measurement);',
+        'return msg;'
+    ].join('\n');
+    flow.find(n => n.name === 'Look up ERP stock').func = [
+        timestamp.toString(),
+        inventoryAt.toString(),
+        'const inventory = ' + JSON.stringify(inventory) + ';',
+        'msg.inventory = inventoryAt(inventory, msg.measurement, msg.bearing.specificationId);',
         'return msg;'
     ].join('\n');
     flow.find(n => n.name === 'Build handover').func = [

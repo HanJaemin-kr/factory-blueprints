@@ -20,8 +20,11 @@ flowchart LR
     W["샘플 작업 지시서"] --> H
     H --> J["측정 당시 생산 작업지시와 LOT 조회"]
     MES["모의 MES · 설비 배정과 생산 구간"] --> J
-    J -->|기본| O["Shift report · Debug"]
-    J -->|저장 모드| T["InfluxDB 2.7"] -->|쓰기 성공| O
+    J --> K["측정 당시 교체용 베어링 가용 수량"]
+    ERP["모의 ERP · 품목, 보유량, 예약량"] --> K
+    R -->|베어링 사양 ID| K
+    K -->|기본| O["Shift report · Debug"]
+    K -->|저장 모드| T["InfluxDB 2.7"] -->|쓰기 성공| O
     T --> G["Grafana · 측정 추세와 정비 근거"]
     T --> Q2["최근 20건 조회"]
 ```

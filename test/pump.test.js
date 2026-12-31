@@ -63,6 +63,9 @@ test('pump handover', { timeout: 12000 }, async t => {
     });
     await t.test('the report uses only maintenance available for this pump at capture time', async () => {
         const report = await run('impacts');
+        assert.equal(report.inventory.specificationId, report.bearing.specificationId);
+        assert.equal(report.inventory.itemId, 'BRG-A');
+        assert.equal(report.inventory.available, 3);
         assert.equal(report.production.match.orderId, 'PO-501');
         assert.equal(report.production.match.lotId, 'LOT-A');
         assert.equal(report.lastService.workOrder, 'WO-102');
@@ -95,6 +98,9 @@ test('pump handover', { timeout: 12000 }, async t => {
         assert.equal(payload.measurement.componentId, 'Fit02');
         assert.equal(payload.bearing.model, 'BearingB');
         assert.equal(payload.bpfoHz, 100);
+        assert.equal(payload.inventory.itemId, 'BRG-B');
+        assert.equal(payload.inventory.snapshotId, 'STOCK-02');
+        assert.equal(payload.inventory.available, 3);
         assert.equal(payload.production.status, 'outside-coverage');
         assert.equal(payload.production.match, null);
         assert.equal(payload.lastService.workOrder, 'WO-104');
@@ -118,6 +124,8 @@ test('pump handover', { timeout: 12000 }, async t => {
                 assert.equal(report.rpm, 1500);
                 assert.equal(report.bpfoHz, hz);
                 assert.equal(report.lastService.workOrder, order);
+                assert.equal(report.inventory.itemId, side === 'DE' ? 'BRG-A' : 'BRG-B');
+                assert.equal(report.inventory.available, side === 'DE' ? 3 : 0);
                 assert.equal(report.production.match.lotId, 'LOT-A');
                 assert.equal(report.lastService.point, point);
             }
@@ -140,6 +148,8 @@ test('pump handover', { timeout: 12000 }, async t => {
         assert.equal(payload.inputSource, 'mqtt');
         assert.equal(payload.simulated, true);
         assert.equal(payload.bpfoHz, 72);
+        assert.equal(payload.inventory.itemId, 'BRG-A');
+        assert.equal(payload.inventory.reserved, 5);
         assert.equal(payload.production.match.orderId, 'PO-504');
         assert.equal(payload.production.match.lotId, 'LOT-E');
         assert.equal(payload.lastService.workOrder, 'WO-103');
@@ -155,6 +165,7 @@ test('pump handover', { timeout: 12000 }, async t => {
                     topic: 'pump-01', capturedAt: '2026-05-12T' + time + ':00Z', rpm: 1500, payload: 'impacts'
                 });
                 const [{ payload }] = await pending;
+                assert.equal(payload.inventory.status, 'unavailable');
                 assert.equal(payload.production.status, status);
                 assert.equal(payload.production.match, null);
                 assert.equal(payload.lastService.workOrder, 'WO-102');

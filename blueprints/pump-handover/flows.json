@@ -273,6 +273,26 @@
     "y": 825,
     "wires": [
       [
+        "af01000000000025"
+      ]
+    ]
+  },
+  {
+    "id": "af01000000000025",
+    "type": "function",
+    "z": "af01000000000001",
+    "name": "Look up ERP stock",
+    "func": "function timestamp(value, source) {\n    const date = typeof value === 'string' &&\n        /^(\\d{4}-\\d\\d-\\d\\d)T(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d{1,3})?(?:Z|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$/.exec(value);\n    const ms = Date.parse(value);\n    if (!date || !Number.isFinite(ms) || new Date(date[1]).toISOString().slice(0, 10) !== date[1]) {\n        throw new Error('Invalid ' + source + ' timestamp');\n    }\n    return ms;\n}\nfunction inventoryAt(erp, measurement, specificationId) {\n    const at = timestamp(measurement.capturedAt, 'ERP');\n    const result = {\n        source: 'sample-erp', specificationId, warehouseId: null, itemId: null, unit: null,\n        snapshotId: null, onHand: null, reserved: null, available: null\n    };\n    const unknown = status => ({ ...result, status });\n    const id = value => typeof value === 'string' && value.trim().length > 0;\n    const quantity = value => Number.isSafeInteger(value) && value >= 0;\n    if (!id(erp.siteId) || !id(erp.warehouseId)) return unknown('invalid');\n    if (erp.siteId !== measurement.siteId) return unknown('outside-coverage');\n    result.warehouseId = erp.warehouseId;\n    if (!id(specificationId) || !Array.isArray(erp.items)) return unknown('invalid');\n    const items = erp.items.filter(item => item?.specificationId === specificationId);\n    if (!items.length) return unknown('unmapped');\n    if (items.length !== 1) return unknown('ambiguous');\n    const item = items[0];\n    if (!id(item.itemId) || item.unit !== 'EA') return unknown('invalid');\n    result.itemId = item.itemId;\n    result.unit = item.unit;\n\n    if (!Array.isArray(erp.snapshots)) return unknown('invalid');\n    const active = [];\n    const seen = new Set();\n    for (const snapshot of erp.snapshots) {\n        if (!id(snapshot?.snapshotId) || seen.has(snapshot.snapshotId)) return unknown('invalid');\n        seen.add(snapshot.snapshotId);\n        let start, end;\n        try {\n            start = timestamp(snapshot.start, 'ERP');\n            end = timestamp(snapshot.end, 'ERP');\n        } catch {\n            return unknown('invalid');\n        }\n        if (start >= end) return unknown('invalid');\n        if (start <= at && at < end) active.push(snapshot);\n    }\n    if (!active.length) return unknown('outside-coverage');\n    if (active.length !== 1) return unknown('ambiguous');\n    const [snapshot] = active;\n    result.snapshotId = snapshot.snapshotId;\n    if (!Array.isArray(snapshot.balances)) return unknown('invalid');\n    const rows = snapshot.balances.filter(row => row?.itemId === item.itemId);\n    if (!rows.length) return unknown('missing');\n    if (rows.length !== 1) return unknown('ambiguous');\n    const { unit, onHand, reservations } = rows[0];\n    if (unit !== item.unit || !quantity(onHand) || !Array.isArray(reservations)) return unknown('invalid');\n\n    const ids = new Set();\n    let reserved = 0;\n    for (const row of reservations) {\n        if (!id(row?.reservationId) || ids.has(row.reservationId) || !quantity(row.quantity)) {\n            return unknown('invalid');\n        }\n        ids.add(row.reservationId);\n        reserved += row.quantity;\n        if (!quantity(reserved)) return unknown('invalid');\n    }\n    const evidence = { ...result, reservationIds: [...ids], onHand, reserved };\n    if (reserved > onHand) return { ...evidence, status: 'over-reserved' };\n    const available = onHand - reserved;\n    return { ...evidence, available, status: available ? 'available' : 'unavailable' };\n}\nconst inventory = {\"siteId\":\"factory-01\",\"warehouseId\":\"MRO-01\",\"items\":[{\"specificationId\":\"urn:factory-blueprints:bearing:A\",\"itemId\":\"BRG-A\",\"unit\":\"EA\"},{\"specificationId\":\"urn:factory-blueprints:bearing:B\",\"itemId\":\"BRG-B\",\"unit\":\"EA\"}],\"snapshots\":[{\"snapshotId\":\"STOCK-01\",\"start\":\"2026-05-12T07:30:00Z\",\"end\":\"2026-05-12T09:00:00Z\",\"balances\":[{\"itemId\":\"BRG-A\",\"unit\":\"EA\",\"onHand\":8,\"reservations\":[{\"reservationId\":\"RES-1A1\",\"quantity\":3},{\"reservationId\":\"RES-1A2\",\"quantity\":2}]},{\"itemId\":\"BRG-B\",\"unit\":\"EA\",\"onHand\":2,\"reservations\":[{\"reservationId\":\"RES-1B1\",\"quantity\":2}]}]},{\"snapshotId\":\"STOCK-02\",\"start\":\"2026-05-12T09:00:00Z\",\"end\":\"2026-05-13T10:00:00Z\",\"balances\":[{\"itemId\":\"BRG-A\",\"unit\":\"EA\",\"onHand\":3,\"reservations\":[{\"reservationId\":\"RES-2A1\",\"quantity\":3}]},{\"itemId\":\"BRG-B\",\"unit\":\"EA\",\"onHand\":4,\"reservations\":[{\"reservationId\":\"RES-2B1\",\"quantity\":1}]}]}]};\nmsg.inventory = inventoryAt(inventory, msg.measurement, msg.bearing.specificationId);\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 800,
+    "y": 825,
+    "wires": [
+      [
         "af01000000000007"
       ]
     ]
@@ -282,14 +302,14 @@
     "type": "function",
     "z": "af01000000000001",
     "name": "Build handover",
-    "func": "function acceptDelivery(recent, event, content) {\n    if (event.idOrigin !== 'publisher') return true;\n    const key = JSON.stringify([event.siteId, event.eventId]);\n    const previous = recent.find(entry => entry.key === key);\n    if (previous) {\n        if (previous.content !== content) throw new Error('Conflicting MQTT event ID: ' + event.eventId);\n        return false;\n    }\n    recent.push({ key, content });\n    if (recent.length > 32) recent.shift();\n    return true;\n}\nfunction buildHandover(msg, context, acceptDelivery) {\n    if (acceptDelivery && msg.measurement.idOrigin === 'publisher') {\n        const recent = context.get('recent') || [];\n        if (!acceptDelivery(recent, msg.measurement, msg.deliveryContent)) return null;\n        context.set('recent', recent);\n    }\n    delete msg.deliveryContent;\n    const result = msg.payload;\n    const bpfo = result.bearing?.BPFO;\n    msg.payload = {\n        measurement: msg.measurement,\n        assetId: msg.topic,\n        capturedAt: msg.capturedAt,\n        bearing: msg.bearing,\n        bearingSource: msg.bearingSource,\n        inputSource: msg.inputSource || 'inject',\n        simulated: msg.simulated,\n        rpm: result.speed.rpm,\n        bpfoHz: bpfo?.freq ?? null,\n        bpfoRatio: bpfo?.ratio ?? null,\n        findings: result.findings,\n        warnings: result.warnings || [],\n        production: msg.production,\n        lastService: msg.lastService\n    };\n    return msg;\n}\nconst store = global.get('storeReport');\nif (!store && env.get('BLUEPRINT_INFLUX_URL')) throw new Error('Storage needs the project settings.js');\nif (!store) return buildHandover(msg, context, acceptDelivery);\nconst content = msg.deliveryContent;\nconst report = buildHandover(msg);\nreturn await store(report.payload, content) ? report : null;",
+    "func": "function acceptDelivery(recent, event, content) {\n    if (event.idOrigin !== 'publisher') return true;\n    const key = JSON.stringify([event.siteId, event.eventId]);\n    const previous = recent.find(entry => entry.key === key);\n    if (previous) {\n        if (previous.content !== content) throw new Error('Conflicting MQTT event ID: ' + event.eventId);\n        return false;\n    }\n    recent.push({ key, content });\n    if (recent.length > 32) recent.shift();\n    return true;\n}\nfunction buildHandover(msg, context, acceptDelivery) {\n    if (acceptDelivery && msg.measurement.idOrigin === 'publisher') {\n        const recent = context.get('recent') || [];\n        if (!acceptDelivery(recent, msg.measurement, msg.deliveryContent)) return null;\n        context.set('recent', recent);\n    }\n    delete msg.deliveryContent;\n    const result = msg.payload;\n    const bpfo = result.bearing?.BPFO;\n    msg.payload = {\n        measurement: msg.measurement,\n        assetId: msg.topic,\n        capturedAt: msg.capturedAt,\n        bearing: msg.bearing,\n        bearingSource: msg.bearingSource,\n        inputSource: msg.inputSource || 'inject',\n        simulated: msg.simulated,\n        rpm: result.speed.rpm,\n        bpfoHz: bpfo?.freq ?? null,\n        bpfoRatio: bpfo?.ratio ?? null,\n        findings: result.findings,\n        warnings: result.warnings || [],\n        production: msg.production,\n        inventory: msg.inventory,\n        lastService: msg.lastService\n    };\n    return msg;\n}\nconst store = global.get('storeReport');\nif (!store && env.get('BLUEPRINT_INFLUX_URL')) throw new Error('Storage needs the project settings.js');\nif (!store) return buildHandover(msg, context, acceptDelivery);\nconst content = msg.deliveryContent;\nconst report = buildHandover(msg);\nreturn await store(report.payload, content) ? report : null;",
     "outputs": 1,
     "timeout": 0,
     "noerr": 0,
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 810,
+    "x": 560,
     "y": 825,
     "wires": [
       [
@@ -310,7 +330,7 @@
     "targetType": "msg",
     "statusVal": "",
     "statusType": "auto",
-    "x": 560,
+    "x": 330,
     "y": 825,
     "wires": []
   },

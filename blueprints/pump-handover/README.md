@@ -31,7 +31,7 @@ A missing resource, an unexpected ID or a timeout (three seconds per request) st
 
 ### Editing the sample
 
-The JSON follows the [AAS 3.0.1 environment schema](https://github.com/admin-shell-io/aas-specs-metamodel/blob/IDTA-01001-3-0-1_schemasV3.0.9/schemas/json/aas.json). Installations and BpfoOrder are example-specific conventions. The flow embeds the JSON and resolver to stay importable without a server or filesystem access. After editing aas.json, site.json, bearing.js, sensor.js, measurement.js, mes.json, mes.js, timestamp.js or handover.js, run these commands from the repository root and reload the saved flow as described in the [run instructions](../../README.md#run-locally).
+The JSON follows the [AAS 3.0.1 environment schema](https://github.com/admin-shell-io/aas-specs-metamodel/blob/IDTA-01001-3-0-1_schemasV3.0.9/schemas/json/aas.json). Installations and BpfoOrder are example-specific conventions. The flow embeds the JSON and resolver to stay importable without a server or filesystem access. After editing aas.json, site.json, bearing.js, sensor.js, measurement.js, mes.json, mes.js, erp.json, erp.js, timestamp.js or handover.js, run these commands from the repository root and reload the saved flow as described in the [run instructions](../../README.md#run-locally).
 
 ```sh
 node blueprints/pump-handover/sync-flow.js
@@ -55,6 +55,7 @@ At the sample time, the bearing in both pumps has an outer-race order of 3.6. At
 | `bpfoRatio` | Amplitude relative to the local background, not a probability |
 | `findings`, `warnings` | Rule-based indicators and analysis limitations |
 | `production` | Sample MES snapshot ID, match status, unique run or overlapping candidates |
+| `inventory` | Historical ERP item, reservation evidence and available quantity in individual units |
 | `lastService` | Unique latest completed work order at capture time, or null |
 | `simulated` | True for both sample inputs |
 
@@ -69,6 +70,14 @@ The sample was taken at 08:00 UTC on May 12. Pump 02 was serviced half an hour e
 - Each interval uses `start <= capturedAt < end`. Use timestamps with explicit zones. The snapshot ID and run IDs identify the evidence.
 - `outside-coverage` distinguishes unknown coverage from `unmatched` within the snapshot. Overlaps retain all candidates with `match: null`. Invalid intervals and duplicate run IDs raise errors.
 - New reports include `production` in the stored JSON. Existing reports keep their original evidence. Replaying a stored event ID does not backfill its MES context. Try the [CLI examples](../../README.md#trace-a-production-lot-in-the-sample-mes).
+
+## Replacement inventory at capture time
+
+**Look up ERP stock** runs independently of the MES match. The [resolver](erp.js) uses site and AAS specification ID to select one item in the [sample warehouse](erp.json). Snapshots use `start <= capturedAt < end`. Each balance lists all active reservations for that item in individual units (EA). The fixture assumes one-to-one replacement and no other stock restrictions.
+
+- `available` and `unavailable` indicate positive and zero free stock respectively. Each report references the same shared stock for a given item and snapshot.
+- `over-reserved` preserves the totals for review. `unmapped` means no item mapping, `missing` means no balance and `outside-coverage` means the site or time is outside the fixture. `ambiguous` and `invalid` flag conflicting or malformed data. These states leave `available` null.
+- The stored JSON includes inventory for new reports. Existing observations retain their original evidence. See the [CLI examples](../../README.md#check-bearing-stock-in-the-sample-erp).
 
 ## MQTT input
 

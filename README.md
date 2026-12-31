@@ -12,7 +12,7 @@ The first example covers pump handover. Our goal is to connect equipment, produc
 
 ## Pump handover
 
-**Steps 01 through 11-A run today.** Which bearing was fitted when vibration increased, and what maintenance had already been completed?
+**Steps 01 through 11-B run today.** Which bearing was fitted when vibration increased, and what maintenance had already been completed?
 
 ![Motor-driven pump with an amber vibration sensor on the bearing housing and an enlarged cutaway of the ball bearing supporting the shaft.](docs/images/pump-assembly.png)
 
@@ -32,7 +32,7 @@ flowchart TD
     R -->|MQTT| V["Node-RED · analyze vibration"]
     S --> V
     V --> W["Select latest eligible maintenance record"]
-    W --> P["Sample MES · production order and lot"] --> D["Shift report · Debug"]
+    W --> P["Sample MES · production order and lot"] --> I2["Sample ERP · check replacement stock"] --> D["Shift report · Debug"]
     classDef source fill:#e8f1ff,stroke:#4774aa,color:#12375f
     classDef result fill:#dcf6ed,stroke:#168069,color:#08473b
     class I,A,M source
@@ -185,9 +185,29 @@ npm run mes:lookup -- pump-01 2026-05-12T09:45:00Z
 
 The lookup uses site, line, equipment and capture time. Each run includes its start and excludes its end. Only one matching run populates `match`. Inspect `candidates` for overlaps. Missing records leave the vibration report intact. A gap alone cannot establish a line stop, and a vibration finding cannot establish a defective lot.
 
+### Check bearing stock in the sample ERP
+
+**Two units on hand can mean zero available when both are reserved.** Inspect `inventory` in the shift report for the balance at capture time. The [ERP fixture](blueprints/pump-handover/erp.json) models one warehouse per site. Equipment using the same item shares one balance. Do not sum availability across reports.
+
+| Capture (UTC) | Asset and point | Item | On hand | Reserved | Available |
+| --- | --- | --- | ---: | ---: | ---: |
+| May 12 08:00 | Pump 01 | BRG-A | 8 | 5 | 3 |
+| May 12 08:00 | Motor non-drive end | BRG-B | 2 | 2 | 0 |
+| May 13 09:00 | Pump 01 at replacement | BRG-B | 4 | 1 | 3 |
+
+Run these examples from the repository root without a server.
+
+~~~sh
+npm run erp:lookup -- pump-01 2026-05-12T08:00:00Z
+npm run erp:lookup -- motor-01 2026-05-12T08:00:00Z motor-nde-radial
+npm run erp:lookup -- pump-01 2026-05-13T09:00:00Z
+~~~
+
+The AAS installation selects `bearing.specificationId`, which maps to an ERP item. Trace the calculation through `snapshotId` and `reservationIds`. A null `available` signals uncertainty such as missing or conflicting balances or excess reservations. The example reads historical stock only. It does not reserve, issue or purchase parts.
+
 ## Roadmap
 
-The next step is **11-B**.
+The next step is **11-C**.
 
 | Phase | Steps | Focus | Acceptance goal |
 | --- | --- | --- | --- |
