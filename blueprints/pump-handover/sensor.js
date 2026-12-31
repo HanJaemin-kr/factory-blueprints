@@ -35,7 +35,7 @@ function decodeFrame(topic, text, retained, prefix = 'plant/line-1') {
     if (!Array.isArray(samples) || samples.length !== sampleRate || !samples.every(Number.isFinite)) {
         throw new Error('Expected one second of finite samples');
     }
-    const msg = { topic: assetId, capturedAt, rpm, sampleRate, simulated, payload: samples, inputSource: 'mqtt' };
+    const msg = { measurementPointId: frame.measurementPointId, topic: assetId, capturedAt, rpm, sampleRate, simulated, payload: samples, inputSource: 'mqtt' };
     if (!legacy) {
         msg.eventId = eventId;
         msg.supersedesEventId = supersedesEventId;

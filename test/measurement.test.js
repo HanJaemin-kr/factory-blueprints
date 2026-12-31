@@ -74,3 +74,14 @@ test('legacy packets use a receiver ID and cannot impersonate versioned events',
         assert.throws(() => input(change));
     }
 });
+
+test('point mapping rejects missing, unknown and cross-asset motor points', () => {
+    const { resolvePoint } = require('../blueprints/pump-handover/measurement');
+    const de = 'motor-de-radial';
+    for (const point of [undefined, null, 'DE', 'pump-bearing-radial', 'constructor']) {
+        assert.throws(() => resolvePoint(site, 'motor-01', point), /point/);
+    }
+    assert.throws(() => resolvePoint(site, 'pump-01', de), /point/);
+    assert.equal(resolvePoint(site, 'motor-01', de).position, 'DE');
+    assert.equal(resolvePoint(site, 'pump-01').id, 'pump-bearing-radial');
+});

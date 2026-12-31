@@ -39,6 +39,26 @@
           ]
         }
       ]
+    },
+    {
+      "modelType": "AssetAdministrationShell",
+      "id": "urn:factory-blueprints:shell:motor-01",
+      "idShort": "Motor01",
+      "assetInformation": {
+        "assetKind": "Instance",
+        "globalAssetId": "urn:factory-blueprints:asset:motor-01"
+      },
+      "submodels": [
+        {
+          "type": "ModelReference",
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "urn:factory-blueprints:installations:motor-01"
+            }
+          ]
+        }
+      ]
     }
   ],
   "submodels": [
@@ -160,6 +180,75 @@
           "idShort": "BpfoOrder",
           "valueType": "xs:double",
           "value": "4.0"
+        }
+      ]
+    },
+    {
+      "modelType": "Submodel",
+      "id": "urn:factory-blueprints:installations:motor-01",
+      "idShort": "Installations",
+      "submodelElements": [
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "FitDE",
+          "value": [
+            {
+              "modelType": "Property",
+              "idShort": "Position",
+              "valueType": "xs:string",
+              "value": "DE"
+            },
+            {
+              "modelType": "Property",
+              "idShort": "InstalledAt",
+              "valueType": "xs:dateTime",
+              "value": "2026-04-01T00:00:00Z"
+            },
+            {
+              "modelType": "ReferenceElement",
+              "idShort": "Specification",
+              "value": {
+                "type": "ModelReference",
+                "keys": [
+                  {
+                    "type": "Submodel",
+                    "value": "urn:factory-blueprints:bearing:A"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "FitNDE",
+          "value": [
+            {
+              "modelType": "Property",
+              "idShort": "Position",
+              "valueType": "xs:string",
+              "value": "NDE"
+            },
+            {
+              "modelType": "Property",
+              "idShort": "InstalledAt",
+              "valueType": "xs:dateTime",
+              "value": "2026-04-01T00:00:00Z"
+            },
+            {
+              "modelType": "ReferenceElement",
+              "idShort": "Specification",
+              "value": {
+                "type": "ModelReference",
+                "keys": [
+                  {
+                    "type": "Submodel",
+                    "value": "urn:factory-blueprints:bearing:B"
+                  }
+                ]
+              }
+            }
+          ]
         }
       ]
     }

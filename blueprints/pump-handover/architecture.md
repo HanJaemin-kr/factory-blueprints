@@ -8,6 +8,7 @@
 flowchart LR
     P["pump-01 · 1,500 rpm"] --> R["측정 시점의 베어링 조회"]
     Q["pump-02 · 1,200 rpm"] --> R
+    E["motor-01 · DE / NDE"] -->|측정 위치| R
     A["로컬 AAS JSON"] -->|기본| R
     X["Eclipse BaSyx 서버"] -->|BASYX_URL 설정| R
     B["모델별 사양 · BearingA / BearingB"] --> R

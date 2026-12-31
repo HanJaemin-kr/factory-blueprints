@@ -1,7 +1,7 @@
 'use strict';
 
 // This function also runs inside a Node-RED Function node. Keep it self-contained.
-async function resolveBearing(source, assetId, capturedAt) {
+async function resolveBearing(source, assetId, capturedAt, position = null) {
     function one(items, match, label) {
         const hits = items.filter(match);
         if (hits.length !== 1) throw new Error('Expected exactly one ' + label + ' for ' + assetId);
@@ -31,9 +31,12 @@ async function resolveBearing(source, assetId, capturedAt) {
         ? [await source('shells', 'urn:factory-blueprints:shell:' + assetId)]
         : source.assetAdministrationShells;
     const shell = one(shells,
-        s => s.assetInformation.globalAssetId === 'urn:factory-blueprints:asset:' + assetId, 'pump shell');
+        s => s.assetInformation.globalAssetId === 'urn:factory-blueprints:asset:' + assetId, 'asset shell');
     const history = one(await Promise.all(shell.submodels.map(dereference)), s => s.idShort === 'Installations', 'installation history');
     const fit = one(history.submodelElements, entry => {
+        const positions = entry.value.filter(p => p.idShort === 'Position');
+        if (positions.length > 1 || (positions.length && !positions[0].value)) throw new Error('Invalid bearing position');
+        if ((positions[0]?.value ?? null) !== position) return false;
         const start = time(one(entry.value, p => p.idShort === 'InstalledAt', 'installation time').value);
         const end = entry.value.filter(p => p.idShort === 'RemovedAt');
         if (end.length > 1) throw new Error('Multiple removal times');

@@ -1,5 +1,15 @@
 'use strict';
 
+// A single-point asset accepts older messages without an explicit point.
+function resolvePoint(site, asset, requested) {
+    if (!Object.hasOwn(site.points, asset)) throw new Error('Unknown asset: ' + asset);
+    const points = site.points[asset];
+    const ids = Object.keys(points);
+    const id = requested === undefined && ids.length === 1 ? ids[0] : requested;
+    if (typeof id !== 'string' || !Object.hasOwn(points, id)) throw new Error('Missing or unknown measurement point');
+    return { id, position: points[id] };
+}
+
 // Metadata travels with the report. Raw arrays stay on the analysis path.
 function measurement(msg, site, installation, receivedAt) {
     const mqtt = msg.inputSource === 'mqtt';
@@ -14,7 +24,7 @@ function measurement(msg, site, installation, receivedAt) {
         lineId: site.lineId,
         assetId: msg.topic,
         componentId: installation,
-        measurementPointId: site.measurementPointId,
+        measurementPointId: resolvePoint(site, msg.topic, msg.measurementPointId).id,
         capturedAt: new Date(msg.capturedAt).toISOString(),
         receivedAt,
         inputSource: mqtt ? 'mqtt' : 'inject',
@@ -49,4 +59,4 @@ function acceptDelivery(recent, event, content) {
     return true;
 }
 
-module.exports = { measurement, acceptDelivery };
+module.exports = { resolvePoint, measurement, acceptDelivery };

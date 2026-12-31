@@ -10,7 +10,7 @@
 
 *공장 전체 구상 · 설비 사양(AAS), 생산 작업(MES), 재고(ERP), 정비 이력(CMMS)을 연결해 AI가 담당자의 판단을 돕는 것이 목표입니다.*
 
-## 현재 구현 · 01부터 10까지
+## 현재 구현 · 01부터 10-A까지
 
 **진동이 커진 펌프에는 측정 당시 어떤 베어링이 달려 있었고, 직전에 어떤 정비를 했을까요?**
 
@@ -100,6 +100,26 @@ node blueprints/pump-handover/publish.js pump-02 impacts
 보고서의 `measurement`에서 [이벤트 ID와 측정 시각, 장착 기록](contracts/measurement.example.json)을 확인하세요. 최근 32건의 발행 ID를 메모리에서 비교해 중복 보고서를 걸러냅니다. 발행기를 다시 실행하면 새 측정 ID를 부여합니다.
 
 <a id="basyx"></a>
+## 모터 구동측과 반구동측 비교
+
+같은 플로우에서 **motor-01 DE**와 **motor-01 NDE**의 **Baseline**과 **Bearing impacts**를 각각 실행합니다. 두 위치 모두 1,500 rpm으로 회전하며 충격 신호에서만 외륜 이상 징후가 나타납니다.
+
+| 위치 | 측정 위치 ID | 장착 기록 / 모델 | 예상 외륜 주파수 | 정비 이력 |
+| --- | --- | --- | --- | --- |
+| 구동측(DE) | `motor-de-radial` | FitDE / BearingA | 90 Hz | WO-201 |
+| 반구동측(NDE) | `motor-nde-radial` | FitNDE / BearingB | 100 Hz | WO-202 |
+
+축은 초당 25회 회전합니다. 구동측은 25 × 3.6, 반구동측은 25 × 4.0으로 예상 주파수가 달라집니다. 반구동측의 정비가 더 최근이더라도 구동측 보고서에는 WO-201이 표시됩니다.
+
+MQTT를 시작한 뒤 아래 두 신호를 같은 토픽 `plant/line-1/motor-01/vibration`으로 보냅니다. 모터의 측정 위치가 누락되거나 등록되지 않은 경우 조회를 중단합니다.
+
+~~~sh
+node blueprints/pump-handover/publish.js motor-01 impacts motor-de-radial
+node blueprints/pump-handover/publish.js motor-01 impacts motor-nde-radial
+~~~
+
+저장 모드에서는 `npm run influx:read -- motor-01`로 `measurement.measurementPointId`와 `lastService.workOrder`를 비교하세요.
+
 ## Eclipse BaSyx 서버에서 사양 읽기
 
 기본 실행은 로컬 JSON을 사용합니다. Docker Desktop에서 서버 모드를 시험하려면 기존 Node-RED를 종료한 후 저장소 루트의 PowerShell에서 실행합니다. 이전 버전의 플로우가 있다면 위 안내대로 백업한 뒤 새 플로우를 불러오세요.
@@ -149,7 +169,7 @@ npm run test:influx
 
 ## 개발 순서
 
-다음 단계는 **10-A**입니다.
+다음 단계는 **11**입니다.
 
 | 단계 | 세부 순서 | 주제 | 검증 목표 |
 | --- | --- | --- | --- |

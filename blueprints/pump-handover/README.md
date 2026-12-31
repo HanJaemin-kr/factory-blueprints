@@ -4,7 +4,7 @@
 
 ## How the local AAS lookup works
 
-The [AAS environment](aas.json) contains two pump shells. The lookup maps the local asset ID to a global ID such as `urn:factory-blueprints:asset:pump-01`. Each shell references an Installations submodel. Each fitting points to a shared specification submodel through a ReferenceElement. The dates belong to the installation, so replacing one pump's bearing leaves the other pump unchanged.
+The [AAS environment](aas.json) contains two pump shells and a motor shell. The lookup maps the local asset ID to a global ID such as `urn:factory-blueprints:asset:pump-01`. Each shell references an Installations submodel. Each fitting points to a shared specification submodel through a ReferenceElement. The dates belong to the installation, so replacing one pump's bearing leaves the other pump unchanged.
 
 | Asset | Installed at (UTC) | Removed at (UTC) | Model | Outer-race order |
 | --- | --- | --- | --- | --- |
@@ -12,7 +12,12 @@ The [AAS environment](aas.json) contains two pump shells. The lookup maps the lo
 | pump-01 | 2026-05-13 09:00 | Open | BearingB | 4.0 |
 | pump-02 | 2026-04-01 00:00 | Open | BearingA | 3.6 |
 
-[The resolver](bearing.js) uses `InstalledAt <= capturedAt < RemovedAt`. A missing end means the fitting is still in place. A missing or overlapping fitting, unresolved reference or invalid order stops the message with a Function node error. The sample covers one bearing position per pump. Add a position identifier before modeling multiple bearings on a shaft.
+[The resolver](bearing.js) uses `InstalledAt <= capturedAt < RemovedAt`. A missing end means the fitting is still in place. A missing or overlapping fitting, unresolved reference or invalid order stops the message with a Function node error. Each pump has one fitting at a time. The motor has two simultaneous fittings. [Site mapping](site.json) maps each radial point to the AAS Position property (DE or NDE). An unpositioned pump fitting uses null. The resolver matches position and time together. Service records can be asset-wide or restricted to the same point.
+
+| Motor point at 1,500 rpm | AAS position | Fitting | Model | BPFO | Service |
+| --- | --- | --- | --- | --- | --- |
+| motor-de-radial | DE | FitDE | BearingA | 90 Hz | WO-201 |
+| motor-nde-radial | NDE | FitNDE | BearingB | 100 Hz | WO-202 |
 
 Try changing **pump-01 / Bearing impacts** in the editor to `2026-05-13T09:00:00Z` for `capturedAt`. At 1,500 rpm the report should now show BearingB, 100 Hz and WO-104. Pump 02 still uses BearingA.
 
@@ -26,7 +31,7 @@ A missing resource, an unexpected ID or a timeout (three seconds per request) st
 
 ### Editing the sample
 
-The JSON follows the [AAS 3.0.1 environment schema](https://github.com/admin-shell-io/aas-specs-metamodel/blob/IDTA-01001-3-0-1_schemasV3.0.9/schemas/json/aas.json). Installations and BpfoOrder are example-specific conventions. The flow embeds the JSON and resolver to stay importable without a server or filesystem access. After editing aas.json, site.json, bearing.js, sensor.js, measurement.js or handover.js, run these commands from the repository root and reload the saved flow as described in the [run instructions](../../README.md#run-locally).
+The JSON follows the [AAS 3.0.1 environment schema](https://github.com/admin-shell-io/aas-specs-metamodel/blob/IDTA-01001-3-0-1_schemasV3.0.9/schemas/json/aas.json). Installations and BpfoOrder are example-specific conventions. The flow embeds the JSON and resolver to stay importable without a server or filesystem access. After editing aas.json, site.json, bearing.js, sensor.js, measurement.js, timestamp.js or handover.js, run these commands from the repository root and reload the saved flow as described in the [run instructions](../../README.md#run-locally).
 
 ```sh
 node blueprints/pump-handover/sync-flow.js
@@ -49,7 +54,7 @@ At the sample time, the bearing in both pumps has an outer-race order of 3.6. At
 | `rpm`, `bpfoHz` | Shaft speed and expected outer-race frequency |
 | `bpfoRatio` | Amplitude relative to the local background, not a probability |
 | `findings`, `warnings` | Rule-based indicators and analysis limitations |
-| `lastService` | Latest matching work order at or before the measurement, or null |
+| `lastService` | Unique latest completed work order at capture time, or null |
 | `simulated` | True for both sample inputs |
 
 ## Why use the capture time?
@@ -68,6 +73,7 @@ Send one non-retained UTF-8 JSON object per recording, under the broker's 1 MiB 
 | eventId | pump-01-impacts-001 | Unique at this site, stable across retries |
 | supersedesEventId | pump-01-impacts-000 | Optional reference for a correction |
 | assetId | pump-01 | Must match the topic and the AAS asset |
+| measurementPointId | motor-de-radial | Required for motor-01. Use motor-de-radial or motor-nde-radial. Optional for single-point pumps. |
 | capturedAt | 2026-05-12T08:00:00Z | Capture timestamp with seconds and timezone |
 | sampleRate | 16384 | Integer samples per second, 8001 through 65536 for this demo |
 | samples | Array of 16384 numbers | Exactly one second of evenly spaced single-axis acceleration |
@@ -75,8 +81,8 @@ Send one non-retained UTF-8 JSON object per recording, under the broker's 1 MiB 
 | rpm | 1500 | Positive shaft speed for this recording |
 | simulated | true | Use false only for data actually measured by a sensor |
 
-**Validate sensor frame** passes only these readings to **Resolve bearing from AAS**. The second output routes the waveform directly to **Check bearing**, keeping the original samples. Bearing parameters come from AAS. The first output keeps the built-in simulator for the four inject buttons. The MQTT input works with either local AAS data or BaSyx.
+**Validate sensor frame** passes only these readings to **Resolve bearing from AAS**. The second output routes the waveform directly to **Check bearing**, keeping the original samples. Bearing parameters come from AAS. The first output keeps the built-in simulator for the eight scenario buttons. The MQTT input works with either local AAS data or BaSyx.
 
-Replace **Look up service history** with your work order query. Keep the asset and time filters. Store timestamps with time zones and handle missing records explicitly. If a bearing has been replaced, use the geometry of the part fitted at capture time.
+Replace **Look up service history** with your work order query. Keep the asset, point and time filters. Store timestamps with time zones and handle missing records explicitly. If a bearing has been replaced, use the geometry of the part fitted at capture time.
 
 Choose a band that includes a resonance of the measured assembly and stays below half the sampling rate. Compare against labelled recordings at similar loads and speeds. Synthetic signals exercise the wiring and analysis rules. They do not establish field accuracy.

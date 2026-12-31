@@ -36,8 +36,9 @@ test('pump handover', { timeout: 12000 }, async t => {
     });
     await helper.load(nodes, flow);
 
-    async function run(scenario, assetId = 'pump-01') {
-        const inject = flow.find(n => n.type === 'inject' && n.payload === scenario && n.topic === assetId);
+    async function run(scenario, assetId = 'pump-01', point) {
+        const inject = flow.find(n => n.type === 'inject' && n.payload === scenario && n.topic === assetId &&
+            n.props.find(p => p.p === 'measurementPointId')?.v === point);
         assert.ok(inject, 'missing scenario: ' + scenario);
         const pending = once(helper.getNode(output.id), 'input', { signal: AbortSignal.timeout(4000) });
         helper.getNode(inject.id).receive({});
@@ -95,6 +96,32 @@ test('pump handover', { timeout: 12000 }, async t => {
         assert.equal(payload.lastService.workOrder, 'WO-104');
         assert.ok(payload.findings.some(f => f.fault === 'outer-race'));
     });
+    for (const [side, model, hz, order] of [['DE', 'BearingA', 90, 'WO-201'], ['NDE', 'BearingB', 100, 'WO-202']]) {
+        await t.test('motor-01 ' + side + ' selects its own fitting, frequency and service', async () => {
+            const point = 'motor-' + side.toLowerCase() + '-radial';
+            const baseline = await run('baseline', 'motor-01', point);
+            const impacts = await run('impacts', 'motor-01', point);
+            const frame = require('../blueprints/pump-handover/publish')('motor-01', 'impacts', point);
+            const pending = once(helper.getNode(output.id), 'input', { signal: AbortSignal.timeout(4000) });
+            helper.getNode(flow.find(n => n.name === 'Validate sensor frame').id).receive({
+                topic: 'plant/line-1/motor-01/vibration', payload: JSON.stringify(frame)
+            });
+            const [{ payload: sensor }] = await pending;
+            for (const report of [baseline, impacts, sensor]) {
+                assert.equal(report.measurement.measurementPointId, point);
+                assert.equal(report.measurement.componentId, 'Fit' + side);
+                assert.equal(report.bearing.model, model);
+                assert.equal(report.rpm, 1500);
+                assert.equal(report.bpfoHz, hz);
+                assert.equal(report.lastService.workOrder, order);
+                assert.equal(report.lastService.point, point);
+            }
+            assert.deepEqual(baseline.findings, []);
+            assert.equal(sensor.measurement.eventId, frame.eventId);
+            for (const report of [impacts, sensor]) assert.ok(report.findings.some(f => f.fault === 'outer-race'));
+        });
+    }
+
     await t.test('the sensor path diagnoses incoming samples without running the simulator', async () => {
         const sampleFrame = require('../blueprints/pump-handover/publish');
         const validate = flow.find(n => n.name === 'Validate sensor frame');

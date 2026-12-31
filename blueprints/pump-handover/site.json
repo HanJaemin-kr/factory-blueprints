@@ -1,6 +1,17 @@
 {
   "siteId": "factory-01",
   "lineId": "line-1",
-  "measurementPointId": "pump-bearing-radial",
-  "topicPrefix": "plant/line-1"
+  "topicPrefix": "plant/line-1",
+  "points": {
+    "pump-01": {
+      "pump-bearing-radial": null
+    },
+    "pump-02": {
+      "pump-bearing-radial": null
+    },
+    "motor-01": {
+      "motor-de-radial": "DE",
+      "motor-nde-radial": "NDE"
+    }
+  }
 }

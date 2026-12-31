@@ -12,7 +12,7 @@ The first example covers pump handover. Our goal is to connect equipment, produc
 
 ## Pump handover
 
-**Steps 01 through 10 run today.** Which bearing was fitted when vibration increased, and what maintenance had already been completed?
+**Steps 01 through 10-A run today.** Which bearing was fitted when vibration increased, and what maintenance had already been completed?
 
 ![Motor-driven pump with an amber vibration sensor on the bearing housing and an enlarged cutaway of the ball bearing supporting the shaft.](docs/images/pump-assembly.png)
 
@@ -84,9 +84,27 @@ node blueprints/pump-handover/publish.js pump-01 baseline
 node blueprints/pump-handover/publish.js pump-02 impacts
 ```
 
-Check **Shift report** for `inputSource: mqtt` and `simulated: true`. The example publisher sends synthetic waveforms. Click **Stop MQTT** to disconnect. The original four inject buttons work with the broker off. [Message format and local broker settings](blueprints/pump-handover/README.md#mqtt-input).
+Check **Shift report** for `inputSource: mqtt` and `simulated: true`. The example publisher sends synthetic waveforms. Click **Stop MQTT** to disconnect. All eight scenario buttons work with the broker off. [Message format and local broker settings](blueprints/pump-handover/README.md#mqtt-input).
 
 Expand `measurement` to check the [event ID, capture time and installation](contracts/measurement.example.json). The flow suppresses duplicate reports for the last 32 publisher IDs in memory. Each publisher invocation creates a new recording ID.
+
+### Compare two motor bearings
+
+Select **motor-01 DE** and **motor-01 NDE** in the same flow. Run **Baseline** and **Bearing impacts** for each. Both ends turn at 1,500 rpm. Only the impact samples should produce an outer-race finding.
+
+| End | Measurement point | Fitting / model | Expected BPFO | Service |
+| --- | --- | --- | --- | --- |
+| Drive end | `motor-de-radial` | FitDE / BearingA | 90 Hz | WO-201 |
+| Non-drive end | `motor-nde-radial` | FitNDE / BearingB | 100 Hz | WO-202 |
+
+With MQTT started, send both recordings to `plant/line-1/motor-01/vibration`. Each frame must name its point. An unknown or missing motor point stops the lookup.
+
+~~~sh
+node blueprints/pump-handover/publish.js motor-01 impacts motor-de-radial
+node blueprints/pump-handover/publish.js motor-01 impacts motor-nde-radial
+~~~
+
+With storage enabled, run `npm run influx:read -- motor-01` and compare `measurement.measurementPointId` and `lastService.workOrder`.
 
 ### Optional Eclipse BaSyx server
 
@@ -126,7 +144,7 @@ Storage mode emits the report after a successful write. On failure check Debug a
 
 ## Roadmap
 
-The next step is **10-A**.
+The next step is **11**.
 
 | Phase | Steps | Focus | Acceptance goal |
 | --- | --- | --- | --- |

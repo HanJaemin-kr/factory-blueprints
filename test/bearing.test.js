@@ -23,7 +23,7 @@ test('the replacement takes effect at the exact installation time for pump-01 on
 });
 
 test('unknown assets, missing coverage and ambiguous times stop the lookup', async () => {
-    await assert.rejects(() => lookup(aas, 'pump-03', captured), /pump shell/);
+    await assert.rejects(() => lookup(aas, 'pump-03', captured), /asset shell/);
     await assert.rejects(() => lookup(aas, 'pump-01', '2026-04-01T00:00:00Z'), /active bearing/);
     await assert.rejects(() => lookup(aas, 'pump-01', '2026-05-12T08:00:00'), /timestamp/);
     const copy = structuredClone(aas);
@@ -44,4 +44,15 @@ test('shared specification edits affect both pumps and broken references fail cl
     await assert.rejects(() => lookup(copy, 'pump-01', captured), /BPFO order/);
     spec.id += '-missing';
     await assert.rejects(() => lookup(copy, 'pump-01', captured), /referenced submodel/);
+});
+
+test('motor bearings cannot be interchanged or inferred from a missing position', async () => {
+    for (const position of [undefined, 'unknown']) {
+        await assert.rejects(lookup(aas, 'motor-01', captured, position), /active bearing/);
+    }
+    const copy = structuredClone(aas);
+    const entries = copy.submodels.find(m => m.id.endsWith(':motor-01')).submodelElements;
+    entries.push(structuredClone(entries[0]));
+    await assert.rejects(lookup(copy, 'motor-01', captured, 'DE'), /active bearing/);
+    assert.equal((await lookup(copy, 'motor-01', captured, 'NDE')).model, 'BearingB');
 });

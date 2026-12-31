@@ -14,7 +14,7 @@
 | Knowledge modeling | A broad vocabulary can outgrow the queries it serves. | Collect questions and counterexamples first. Define equipment, failure, diagnosis and maintenance relationships as needed. |
 | Contributors | A maintenance specialist may have a useful counterexample without a runnable flow. | Accept scenarios, mappings, counterexamples, test results and docs independently. |
 
-Steps 01 through 10 are available.
+Steps 01 through 10-A are available.
 
 <a id="phase-1"></a>
 
@@ -48,8 +48,8 @@ Steps 01 through 10 are available.
 | 09-D | Specify capture and arrival times, units, provenance, retries and corrections | Available |
 | 09-E | Document contribution paths and checks for each type of change | Documented draft |
 | 10 | Store and retrieve measurements in InfluxDB | Available |
-| 10-A | Add a motor with drive-end and non-drive-end bearings | Next |
-| 11 | Show trends, gaps and evidence in Grafana | Planned |
+| 10-A | Add a motor with drive-end and non-drive-end bearings | Available |
+| 11 | Show trends, gaps and evidence in Grafana | Next |
 
 <a id="phase-3"></a>
 

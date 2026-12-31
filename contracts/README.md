@@ -7,7 +7,7 @@ The [schema](measurement.schema.json) describes `Shift report.payload.measuremen
 | Question | Rule |
 | --- | --- |
 | Is this the same observation? | Use `(siteId, idOrigin, eventId)`. Give each new recording its own ID even when timestamps match. The publisher must reuse it for a retry. |
-| Where was it captured? | Scope `assetId` by site. The [site mapping](../blueprints/pump-handover/site.json) supplies line, topic prefix and one radial measurement point for this demo. Scope the point by site and asset. |
+| Where was it captured? | Scope `assetId` by site. The [site mapping](../blueprints/pump-handover/site.json) supplies line, topic prefix and asset-specific points. Pump frames may omit the single point. Motor frames require measurementPointId (motor-de-radial or motor-nde-radial). Switching motor points requires a new event ID. Scope the point by site and asset. |
 | What changed at replacement? | `componentId` is the fitting record within the pump's AAS installation history, not a serial number. Fit01 becomes Fit02 on pump-01 at 2026-05-13 09:00 UTC. The point stays fixed. The model is in `bearing.specificationId`. |
 | Which time matters? | Use `capturedAt` for component and service history. The flow stamps `receivedAt` at ingress before the AAS request. Both metadata timestamps use UTC with millisecond precision. |
 | Which units? | `accelerationUnit` is g. One second of single-axis data requires `sampleCount` to equal `sampleRateHz`. The pump adapter checks this relationship and validates the source timestamp before normalization. Shaft speed is in rpm. |
@@ -28,7 +28,7 @@ The [schema](measurement.schema.json) describes `Shift report.payload.measuremen
 `Shift report`의 `measurement`에 측정 시점, 위치, 출처를 기록합니다. MQTT 입력은 기존 파형에 `schemaVersion`과 `eventId`를 함께 추가합니다. 발행기를 새로 실행하면 새 ID가 생깁니다. 재전송 시험은 같은 메시지를 반복 전송하세요.
 
 - **측정 구분** — 사업장, ID 발급 주체, 이벤트 ID의 조합을 사용합니다. 같은 시각의 다른 신호는 각각 새 ID를 사용합니다.
-- **위치와 부품** — 설비는 사업장 안에서, 장착 기록과 측정 위치는 해당 설비 안에서 구분합니다. `componentId`는 장착 기록 ID입니다. pump-01에서 베어링을 교체하면 Fit01에서 Fit02로 바뀌며 측정 위치는 유지됩니다.
+- **위치와 부품** — 설비는 사업장 안에서, 장착 기록과 측정 위치는 해당 설비 안에서 구분합니다. 펌프는 측정 위치가 하나라서 입력 시 생략할 수 있습니다. 모터는 measurementPointId에 motor-de-radial 또는 motor-nde-radial을 지정하며 위치별로 다른 이벤트 ID를 사용합니다. `componentId`는 장착 기록 ID입니다. pump-01에서 베어링을 교체하면 Fit01에서 Fit02로 바뀌며 측정 위치는 유지됩니다.
 - **시각과 단위** — 측정 시각을 기준으로 부품과 정비 이력을 조회합니다. 수신 시각은 AAS 조회 전에 별도로 기록합니다. 두 시각은 UTC로 표기합니다. 가속도 단위는 g, 표본 주파수는 Hz, 회전수는 rpm입니다.
 - **중복과 정정** — 발행 ID가 있는 최근 32건을 메모리에서 비교합니다. 같은 ID와 내용은 보고서 한 건만 출력하고, 같은 ID로 내용이 달라지면 오류를 냅니다. 정정할 때는 새 ID와 기존 발행 ID를 가리키는 `supersedesEventId`를 보냅니다. 과거 기록은 별도로 검증하거나 삭제하지 않습니다.
 - **한계** — 직접 입력과 구형 MQTT 메시지는 수신 측에서 ID를 붙이므로 발행자의 재전송을 구분할 수 없습니다. 재시작하거나 최근 32건을 벗어나면 중복 보고서가 생길 수 있습니다. 저장 모드에서는 메모리 캐시 대신 DB로 중복을 판단합니다.
