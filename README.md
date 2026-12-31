@@ -12,7 +12,7 @@ The first example covers pump handover. Our goal is to connect equipment, produc
 
 ## Pump handover
 
-**Steps 01 through 11-B run today.** Which bearing was fitted when vibration increased, and what maintenance had already been completed?
+**Steps 01 through 11-C run today.** Which bearing was fitted when vibration increased, and what maintenance had already been completed?
 
 ![Motor-driven pump with an amber vibration sensor on the bearing housing and an enlarged cutaway of the ball bearing supporting the shaft.](docs/images/pump-assembly.png)
 
@@ -31,7 +31,7 @@ flowchart TD
     R -->|Inject| S["Generate waveform"]
     R -->|MQTT| V["Node-RED · analyze vibration"]
     S --> V
-    V --> W["Select latest eligible maintenance record"]
+    V --> W["Sample CMMS · open orders and completions"]
     W --> P["Sample MES · production order and lot"] --> I2["Sample ERP · check replacement stock"] --> D["Shift report · Debug"]
     classDef source fill:#e8f1ff,stroke:#4774aa,color:#12375f
     classDef result fill:#dcf6ed,stroke:#168069,color:#08473b
@@ -56,7 +56,7 @@ npm start
 
 1. Open [Node-RED](http://127.0.0.1:1888) and select the **Debug** sidebar.
 2. Click the **Baseline** and **Bearing impacts** buttons for each pump.
-3. Expand `bearing`, `findings` and `lastService` in each **Shift report**.
+3. Expand `bearing`, `findings`, `lastService`, `maintenance`, `production` and `inventory` in each **Shift report**.
 
 | Pump | Speed | Bearing | Expected BPFO | Last work order |
 | --- | --- | --- | --- | --- |
@@ -205,9 +205,29 @@ npm run erp:lookup -- pump-01 2026-05-13T09:00:00Z
 
 The AAS installation selects `bearing.specificationId`, which maps to an ERP item. Trace the calculation through `snapshotId` and `reservationIds`. A null `available` signals uncertainty such as missing or conflicting balances or excess reservations. The example reads historical stock only. It does not reserve, issue or purchase parts.
 
+### Trace CMMS work orders and completions
+
+At 08:00 UTC on May 12, pump-01 is assigned to MES production order PO-501. The CMMS bearing replacement WO-104 is open, while WO-102 remains the last completed service. Cancelled WO-105 never counts as a completion.
+
+| Capture (UTC) | WO-104 state | Latest completion | Installed bearing |
+| --- | --- | --- | --- |
+| May 12 08:00 | Open | WO-102 coupling inspection | BearingA |
+| May 13 08:00 | In progress | WO-102 coupling inspection | BearingA |
+| May 13 09:00 | Completed | WO-104 bearing replacement | BearingB |
+
+Query the [read-only CMMS fixture](blueprints/pump-handover/cmms.json) from the repository root. These commands show maintenance history. Check `bearing` in the Node-RED report for the installed model.
+
+~~~sh
+npm run cmms:lookup -- pump-01 2026-05-12T08:00:00Z
+npm run cmms:lookup -- pump-01 2026-05-13T08:00:00Z
+npm run cmms:lookup -- pump-01 2026-05-13T09:00:00Z
+~~~
+
+Use `maintenance.openOrders` for open and in-progress work, `completed` for completion history and `cancelled` for cancellations. Later transitions stay hidden. When two orders share the latest completion time, `lastService` is null and `maintenance.completed` preserves both candidates.
+
 ## Roadmap
 
-The next step is **11-C**.
+**Phase 2 examples are available.** Steps 09-B through 09-D add [measurement metadata v1.0](contracts/README.md) to each report. Step 10 adds InfluxDB storage. Step 10-A reuses the analyzer at both motor ends. Step 11 displays trends and gaps in Grafana. Step 11-A links sample MES runs and lots. Step 11-B checks sample ERP stock and reservations. Step 11-C reconstructs CMMS work orders at capture time. Next is **11-D · Map two sites with different asset codes and time zones**.
 
 | Phase | Steps | Focus | Acceptance goal |
 | --- | --- | --- | --- |

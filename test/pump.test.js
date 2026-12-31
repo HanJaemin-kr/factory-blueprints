@@ -68,6 +68,10 @@ test('pump handover', { timeout: 12000 }, async t => {
         assert.equal(report.inventory.available, 3);
         assert.equal(report.production.match.orderId, 'PO-501');
         assert.equal(report.production.match.lotId, 'LOT-A');
+        assert.equal(report.maintenance.source, 'sample-cmms');
+        assert.equal(report.maintenance.openOrders[0].workOrder, 'WO-104');
+        assert.equal(report.maintenance.openOrders[0].status, 'open');
+        assert.equal(report.maintenance.cancelled[0].workOrder, 'WO-105');
         assert.equal(report.lastService.workOrder, 'WO-102');
         assert.equal(report.lastService.assetId, report.assetId);
         assert.ok(Date.parse(report.lastService.at) <= Date.parse(report.capturedAt));
@@ -103,6 +107,8 @@ test('pump handover', { timeout: 12000 }, async t => {
         assert.equal(payload.inventory.available, 3);
         assert.equal(payload.production.status, 'outside-coverage');
         assert.equal(payload.production.match, null);
+        assert.equal(payload.maintenance.completed[0].completedAt, payload.lastService.at);
+        assert.equal(payload.maintenance.openOrders.length, 0);
         assert.equal(payload.lastService.workOrder, 'WO-104');
         assert.ok(payload.findings.some(f => f.fault === 'outer-race'));
     });
@@ -123,6 +129,7 @@ test('pump handover', { timeout: 12000 }, async t => {
                 assert.equal(report.bearing.model, model);
                 assert.equal(report.rpm, 1500);
                 assert.equal(report.bpfoHz, hz);
+                assert.deepEqual(Array.from(report.maintenance.completed, o => o.workOrder), [order]);
                 assert.equal(report.lastService.workOrder, order);
                 assert.equal(report.inventory.itemId, side === 'DE' ? 'BRG-A' : 'BRG-B');
                 assert.equal(report.inventory.available, side === 'DE' ? 3 : 0);
@@ -152,6 +159,8 @@ test('pump handover', { timeout: 12000 }, async t => {
         assert.equal(payload.inventory.reserved, 5);
         assert.equal(payload.production.match.orderId, 'PO-504');
         assert.equal(payload.production.match.lotId, 'LOT-E');
+        assert.equal(payload.maintenance.openOrders[0].status, 'in-progress');
+        assert.equal(payload.maintenance.openOrders[0].workOrder, 'WO-106');
         assert.equal(payload.lastService.workOrder, 'WO-103');
         assert.ok(payload.findings.some(f => f.fault === 'outer-race'));
     });

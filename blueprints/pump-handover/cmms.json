@@ -1,0 +1,77 @@
+{
+  "snapshotId": "cmms-demo-v1",
+  "siteId": "factory-01",
+  "start": "2026-04-01T00:00:00Z",
+  "end": "2026-05-14T00:00:00Z",
+  "assetIds": [
+    "pump-01",
+    "pump-02",
+    "motor-01"
+  ],
+  "orders": [
+    {
+      "workOrder": "WO-101",
+      "assetId": "pump-01",
+      "task": "Fit bearing",
+      "openedAt": "2026-04-02T07:00:00Z",
+      "startedAt": "2026-04-02T09:00:00Z",
+      "completedAt": "2026-04-02T10:00:00Z"
+    },
+    {
+      "workOrder": "WO-102",
+      "assetId": "pump-01",
+      "task": "Inspect coupling",
+      "openedAt": "2026-05-08T10:00:00Z",
+      "startedAt": "2026-05-08T12:00:00Z",
+      "completedAt": "2026-05-08T13:00:00Z"
+    },
+    {
+      "workOrder": "WO-103",
+      "assetId": "pump-02",
+      "task": "Align shaft",
+      "openedAt": "2026-05-11T14:00:00Z",
+      "startedAt": "2026-05-12T06:30:00Z",
+      "completedAt": "2026-05-12T07:30:00Z"
+    },
+    {
+      "workOrder": "WO-104",
+      "assetId": "pump-01",
+      "task": "Replace bearing",
+      "openedAt": "2026-05-12T07:45:00Z",
+      "startedAt": "2026-05-13T08:00:00Z",
+      "completedAt": "2026-05-13T09:00:00Z"
+    },
+    {
+      "workOrder": "WO-105",
+      "assetId": "pump-01",
+      "task": "Repeat coupling inspection",
+      "openedAt": "2026-05-12T07:00:00Z",
+      "cancelledAt": "2026-05-12T07:50:00Z"
+    },
+    {
+      "workOrder": "WO-106",
+      "assetId": "pump-02",
+      "task": "Check alignment readings",
+      "openedAt": "2026-05-12T07:35:00Z",
+      "startedAt": "2026-05-12T07:55:00Z"
+    },
+    {
+      "workOrder": "WO-201",
+      "assetId": "motor-01",
+      "task": "Inspect drive end",
+      "point": "motor-de-radial",
+      "openedAt": "2026-05-11T05:00:00Z",
+      "startedAt": "2026-05-11T06:00:00Z",
+      "completedAt": "2026-05-11T07:00:00Z"
+    },
+    {
+      "workOrder": "WO-202",
+      "assetId": "motor-01",
+      "task": "Inspect non-drive end",
+      "point": "motor-nde-radial",
+      "openedAt": "2026-05-12T05:30:00Z",
+      "startedAt": "2026-05-12T06:00:00Z",
+      "completedAt": "2026-05-12T07:00:00Z"
+    }
+  ]
+}

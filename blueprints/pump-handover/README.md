@@ -31,7 +31,7 @@ A missing resource, an unexpected ID or a timeout (three seconds per request) st
 
 ### Editing the sample
 
-The JSON follows the [AAS 3.0.1 environment schema](https://github.com/admin-shell-io/aas-specs-metamodel/blob/IDTA-01001-3-0-1_schemasV3.0.9/schemas/json/aas.json). Installations and BpfoOrder are example-specific conventions. The flow embeds the JSON and resolver to stay importable without a server or filesystem access. After editing aas.json, site.json, bearing.js, sensor.js, measurement.js, mes.json, mes.js, erp.json, erp.js, timestamp.js or handover.js, run these commands from the repository root and reload the saved flow as described in the [run instructions](../../README.md#run-locally).
+The JSON follows the [AAS 3.0.1 environment schema](https://github.com/admin-shell-io/aas-specs-metamodel/blob/IDTA-01001-3-0-1_schemasV3.0.9/schemas/json/aas.json). Installations and BpfoOrder are example-specific conventions. The flow embeds the JSON and resolver to stay importable without a server or filesystem access. After editing aas.json, site.json, bearing.js, sensor.js, measurement.js, cmms.json, cmms.js, mes.json, mes.js, erp.json, erp.js, timestamp.js or handover.js, run these commands from the repository root and reload the saved flow as described in the [run instructions](../../README.md#run-locally).
 
 ```sh
 node blueprints/pump-handover/sync-flow.js
@@ -56,12 +56,21 @@ At the sample time, the bearing in both pumps has an outer-race order of 3.6. At
 | `findings`, `warnings` | Rule-based indicators and analysis limitations |
 | `production` | Sample MES snapshot ID, match status, unique run or overlapping candidates |
 | `inventory` | Historical ERP item, reservation evidence and available quantity in individual units |
+| `maintenance` | CMMS snapshot, completion status, open orders, completions and cancellations at capture time |
 | `lastService` | Unique latest completed work order at capture time, or null |
 | `simulated` | True for both sample inputs |
 
 ## Why use the capture time?
 
 The sample was taken at 08:00 UTC on May 12. Pump 02 was serviced half an hour earlier, and Pump 01 had a bearing replacement on May 13. A query for the latest work order alone would give misleading context. The flow filters by asset and time, then selects the latest eligible record. An inspection next to an alert does not establish its cause.
+
+## CMMS order history
+
+**Look up service history** embeds the [CMMS snapshot](cmms.json) and [resolver](cmms.js). The demo models one lifecycle per order. Opening precedes starting, and starting is required for completion. Cancellation may occur before or after starting. The resolver checks the site, asset and optional point, then reconstructs state using event times up to and including capture. Snapshot coverage includes its start and excludes its end. The fixture has no separate posting timestamps or reopened work orders.
+
+`maintenance.status` describes the latest completion lookup. A unique result is `matched`. No eligible completion is `no-completion`, a tie is `ambiguous`, and missing coverage is `outside-coverage`. Invalid timestamps, inconsistent transitions or duplicate order IDs for the asset yield `invalid`. Only `matched` populates `lastService`. Its `at` field remains the completion time for Grafana. Existing stored reports are unchanged.
+
+Use the [CLI examples](../../README.md#trace-cmms-work-orders-and-completions) to compare states. CMMS orders do not set the installed bearing, production lot or available inventory. Those come from AAS, MES and ERP respectively.
 
 ## Production at capture time
 

@@ -24,6 +24,7 @@ function buildHandover(msg, context, acceptDelivery) {
         warnings: result.warnings || [],
         production: msg.production,
         inventory: msg.inventory,
+        maintenance: msg.maintenance,
         lastService: msg.lastService
     };
     return msg;

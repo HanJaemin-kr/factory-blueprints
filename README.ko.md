@@ -10,7 +10,7 @@
 
 *공장 전체 구상 · 설비 사양(AAS), 생산 작업(MES), 재고(ERP), 정비 이력(CMMS)을 연결해 AI가 담당자의 판단을 돕는 것이 목표입니다.*
 
-## 현재 구현 · 01부터 11-B까지
+## 현재 구현 · 01부터 11-C까지
 
 **진동이 커진 펌프에는 측정 당시 어떤 베어링이 달려 있었고, 직전에 어떤 정비를 했을까요?**
 
@@ -31,7 +31,7 @@ flowchart TD
     R -->|직접 입력| S["모의 파형 생성"]
     R -->|MQTT| V["Node-RED · 진동 분석"]
     S --> V
-    V --> W["측정 당시 최근 정비"]
+    V --> W["모의 CMMS · 진행 작업과 완료 이력"]
     W --> P["모의 MES · 생산 작업지시와 LOT 조회"] --> I2["모의 ERP · 교체용 베어링 재고 조회"] --> D["Shift report · Debug"]
     classDef source fill:#e8f1ff,stroke:#4774aa,color:#12375f
     classDef result fill:#dcf6ed,stroke:#168069,color:#08473b
@@ -54,7 +54,7 @@ npm start
 
 1. [Node-RED](http://127.0.0.1:1888)에서 오른쪽 **Debug** 탭을 엽니다.
 2. 펌프별로 **Baseline**과 **Bearing impacts** 왼쪽 버튼을 누릅니다.
-3. **Shift report**의 `bearing`, `findings`, `lastService`를 펼쳐 비교합니다.
+3. **Shift report**의 `bearing`, `findings`, `lastService`, `maintenance`, `production`, `inventory`를 펼쳐 비교합니다.
 
 | 펌프 | 회전수 | 베어링 | 예상 외륜 결함 주파수 | 최근 정비 |
 | --- | --- | --- | --- | --- |
@@ -230,9 +230,29 @@ npm run erp:lookup -- pump-01 2026-05-13T09:00:00Z
 
 AAS 장착 이력에서 찾은 `bearing.specificationId`로 ERP 품목을 조회합니다. `snapshotId`와 `reservationIds`로 계산 근거를 확인하세요. `available`이 `null`이면 재고 기록 누락, 중복, 초과 예약 등의 이유로 수량을 확정할 수 없습니다. 이 예제는 과거 재고만 조회하며 예약·출고·구매를 실행하지 않습니다.
 
+## 모의 CMMS 정비 작업지시와 완료 이력
+
+**베어링 교체 작업지시가 발행된 시각과 실제 교체가 완료된 시각은 다릅니다.** 펌프 01의 5월 12일 08시 보고서에서 MES 생산 작업은 PO-501, CMMS 교체 지시는 WO-104, 가장 최근에 끝난 정비는 WO-102입니다. 취소된 WO-105는 완료 이력에서 제외됩니다.
+
+| 측정 시각(UTC) | WO-104 상태 | 최근 완료 정비 | 장착 베어링 |
+| --- | --- | --- | --- |
+| 5월 12일 08시 | 접수 | WO-102 커플링 점검 | BearingA |
+| 5월 13일 08시 | 진행 중 | WO-102 커플링 점검 | BearingA |
+| 5월 13일 09시 | 완료 | WO-104 베어링 교체 | BearingB |
+
+저장소 루트에서 [모의 CMMS 기록](blueprints/pump-handover/cmms.json)을 읽기 전용으로 조회합니다. 아래 명령은 정비 이력을 출력합니다. 장착 베어링은 Node-RED 보고서의 `bearing`에서 확인하세요.
+
+~~~sh
+npm run cmms:lookup -- pump-01 2026-05-12T08:00:00Z
+npm run cmms:lookup -- pump-01 2026-05-13T08:00:00Z
+npm run cmms:lookup -- pump-01 2026-05-13T09:00:00Z
+~~~
+
+`maintenance.openOrders`는 접수와 진행 중인 작업, `completed`는 완료 이력, `cancelled`는 취소 이력입니다. 측정 이후에 시작하거나 끝난 시각은 표시하지 않습니다. 가장 최근 완료 시각이 같은 작업이 두 건 이상이면 `lastService`는 `null`이며 `maintenance.completed`에서 후보를 확인할 수 있습니다.
+
 ## 개발 순서
 
-다음 단계는 **11-C**입니다.
+**2단계 예제를 구현했습니다.** 09-B부터 09-D까지 [측정 데이터 규격 v1.0](contracts/README.md#한국어)을 적용했습니다. 10번에서 InfluxDB 저장과 조회를 추가했습니다. 10-A에서 모터 양쪽에 같은 분석기를 적용했습니다. 11번은 Grafana에서 측정 추세와 결측을 보여줍니다. 11-A에서 모의 MES 생산 작업과 LOT를 연결했습니다. 11-B에서 모의 ERP 가용 재고를 조회합니다. 11-C에서 CMMS 정비 작업지시와 완료 시각을 연결했습니다. 다음은 **11-D 설비 코드와 시간대가 다른 두 현장 매핑**입니다.
 
 | 단계 | 세부 순서 | 주제 | 검증 목표 |
 | --- | --- | --- | --- |

@@ -7,6 +7,8 @@ const decodeFrame = require('./sensor');
 const { resolvePoint, measurement, acceptDelivery } = require('./measurement');
 const buildHandover = require('./handover');
 const site = require('./site.json');
+const maintenanceAt = require('./cmms');
+const cmms = require('./cmms.json');
 const productionAt = require('./mes');
 const snapshot = require('./mes.json');
 const timestamp = require('./timestamp');
@@ -52,6 +54,15 @@ function syncFlow(flow) {
     ].join('\n');
     flow.find(n => n.name === 'Subscribe to pumps').func =
         "return [[{ action: 'subscribe', topic: { topic: " + JSON.stringify(site.topicPrefix + '/+/vibration') + ", qos: 1 } }, msg]];";
+    flow.find(n => n.name === 'Look up service history').func = [
+        timestamp.toString(),
+        maintenanceAt.toString(),
+        'const cmms = ' + JSON.stringify(cmms) + ';',
+        'const { maintenance, lastService } = maintenanceAt(cmms, msg.measurement);',
+        'msg.maintenance = maintenance;',
+        'msg.lastService = lastService;',
+        'return msg;'
+    ].join('\n');
     flow.find(n => n.name === 'Look up MES production').func = [
         timestamp.toString(),
         productionAt.toString(),

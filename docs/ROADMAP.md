@@ -14,7 +14,7 @@
 | Knowledge modeling | A broad vocabulary can outgrow the queries it serves. | Collect questions and counterexamples first. Define equipment, failure, diagnosis and maintenance relationships as needed. |
 | Contributors | A maintenance specialist may have a useful counterexample without a runnable flow. | Accept scenarios, mappings, counterexamples, test results and docs independently. |
 
-Steps 01 through 11-B are available.
+**Current scope** is documented in the [pump example](../blueprints/pump-handover/README.md) and its [architecture](../blueprints/pump-handover/architecture.md). Steps 01–09 run today. Initial guidance for 09-A and 09-E is available. Steps 09-B through 09-D implement [measurement metadata v1.0](../contracts/README.md). Step 10 adds optional InfluxDB storage. Step 10-A covers both motor ends. Step 11 adds a [Grafana dashboard](../README.md#explore-the-grafana-dashboard). Step 11-A adds [sample MES lookup](../README.md#trace-a-production-lot-in-the-sample-mes). Step 11-B adds [sample ERP stock](../README.md#check-bearing-stock-in-the-sample-erp). Step 11-C adds [CMMS history](../README.md#trace-cmms-work-orders-and-completions). Steps 11-D onward are proposals in intended order. Feedback is welcome throughout.
 
 <a id="phase-1"></a>
 
@@ -61,8 +61,8 @@ Steps 01 through 11-B are available.
 | --- | --- | --- |
 | 11-A | Read sample MES production orders, lots and time intervals | Available |
 | 11-B | Read sample ERP items, on-hand stock and reservations | Available |
-| 11-C | Map CMMS maintenance orders and completion times separately | Next |
-| 11-D | Map two sites with different codes and time zones | Planned |
+| 11-C | Map CMMS maintenance orders and completion times separately | Available |
+| 11-D | Map two sites with different codes and time zones | Next |
 | 11-E | Report potentially affected orders with evidence and unknowns | Planned |
 
 <a id="phase-4"></a>
