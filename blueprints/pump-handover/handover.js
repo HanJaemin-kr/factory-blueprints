@@ -22,6 +22,7 @@ function buildHandover(msg, context, acceptDelivery) {
         bpfoRatio: bpfo?.ratio ?? null,
         findings: result.findings,
         warnings: result.warnings || [],
+        production: msg.production,
         lastService: msg.lastService
     };
     return msg;

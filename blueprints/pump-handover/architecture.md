@@ -18,8 +18,10 @@ flowchart LR
     S --> D["Node-RED 진동 분석"]
     D --> H["설비·측정 위치·측정 시각으로 정비 조회"]
     W["샘플 작업 지시서"] --> H
-    H -->|기본| O["Shift report · Debug"]
-    H -->|저장 모드| T["InfluxDB 2.7"] -->|쓰기 성공| O
+    H --> J["측정 당시 생산 작업지시와 LOT 조회"]
+    MES["모의 MES · 설비 배정과 생산 구간"] --> J
+    J -->|기본| O["Shift report · Debug"]
+    J -->|저장 모드| T["InfluxDB 2.7"] -->|쓰기 성공| O
     T --> G["Grafana · 측정 추세와 정비 근거"]
     T --> Q2["최근 20건 조회"]
 ```

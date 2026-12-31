@@ -10,7 +10,7 @@
 
 *공장 전체 구상 · 설비 사양(AAS), 생산 작업(MES), 재고(ERP), 정비 이력(CMMS)을 연결해 AI가 담당자의 판단을 돕는 것이 목표입니다.*
 
-## 현재 구현 · 01부터 11까지
+## 현재 구현 · 01부터 11-A까지
 
 **진동이 커진 펌프에는 측정 당시 어떤 베어링이 달려 있었고, 직전에 어떤 정비를 했을까요?**
 
@@ -32,7 +32,7 @@ flowchart TD
     R -->|MQTT| V["Node-RED · 진동 분석"]
     S --> V
     V --> W["측정 당시 최근 정비"]
-    W --> D["Shift report · Debug"]
+    W --> P["모의 MES · 생산 작업지시와 LOT 조회"] --> D["Shift report · Debug"]
     classDef source fill:#e8f1ff,stroke:#4774aa,color:#12375f
     classDef result fill:#dcf6ed,stroke:#168069,color:#08473b
     class I,A,M source
@@ -189,9 +189,30 @@ npm run test:grafana
 
 종료할 때는 `docker compose -p factory-step10 --env-file .env.influx stop grafana influx`를 실행합니다.
 
+## 모의 MES에서 생산 LOT 조회
+
+2026년 5월 12일 08시 UTC에 **pump-01**은 **PO-501 / LOT-A**, **pump-02**는 **PO-504 / LOT-E**에 배정됩니다. 같은 라인에서도 설비별 작업이 다릅니다. **Shift report**에서 생산 기록 `production.match`와 정비 작업지시 `lastService.workOrder`를 따로 확인하세요.
+
+[모의 MES 기록](blueprints/pump-handover/mes.json)을 읽기만 합니다. Node-RED나 DB 없이 저장소 루트에서 실행할 수 있습니다.
+
+~~~sh
+npm run mes:lookup -- pump-01 2026-05-12T08:30:00Z
+npm run mes:lookup -- pump-01 2026-05-12T09:15:00Z
+npm run mes:lookup -- pump-01 2026-05-12T09:45:00Z
+~~~
+
+| 측정 시각(UTC) | `production.status` | pump-01 조회 결과 |
+| --- | --- | --- |
+| 08시 30분 | `matched` | PO-501 유지, LOT-A에서 LOT-B로 전환 |
+| 09시 15분 | `unmatched` | 조회 범위 안에 일치하는 기록 없음 |
+| 09시 45분 | `ambiguous` | PO-502 / LOT-C와 PO-503 / LOT-D가 겹쳐 두 후보를 유지 |
+| 10시 정각 | `outside-coverage` | 샘플 조회 범위 종료 |
+
+사업장·라인·설비와 측정 시각을 사용하며 작업 시작 시각은 포함하고 종료 시각은 제외합니다. 한 건만 일치할 때 `match`를 채웁니다. 여러 건이면 `candidates`를 확인하세요. 생산 기록이 비어 있어도 진동 보고서는 유지됩니다. 기록 공백만으로 라인 정지를, 진동 소견만으로 LOT 불량을 판정할 수 없습니다.
+
 ## 개발 순서
 
-다음 단계는 **11-A**입니다.
+다음 단계는 **11-B**입니다.
 
 | 단계 | 세부 순서 | 주제 | 검증 목표 |
 | --- | --- | --- | --- |

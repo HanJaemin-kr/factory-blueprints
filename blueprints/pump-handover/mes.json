@@ -1,0 +1,68 @@
+{
+  "snapshotId": "mes-demo-20260512-v1",
+  "siteId": "factory-01",
+  "lineId": "line-1",
+  "assetIds": [
+    "pump-01",
+    "pump-02",
+    "motor-01"
+  ],
+  "start": "2026-05-12T07:30:00Z",
+  "end": "2026-05-12T10:00:00Z",
+  "runs": [
+    {
+      "runId": "RUN-01",
+      "orderId": "PO-501",
+      "lotId": "LOT-A",
+      "assetIds": [
+        "pump-01",
+        "motor-01"
+      ],
+      "start": "2026-05-12T07:30:00Z",
+      "end": "2026-05-12T08:30:00Z"
+    },
+    {
+      "runId": "RUN-02",
+      "orderId": "PO-501",
+      "lotId": "LOT-B",
+      "assetIds": [
+        "pump-01",
+        "motor-01"
+      ],
+      "start": "2026-05-12T08:30:00Z",
+      "end": "2026-05-12T09:15:00Z"
+    },
+    {
+      "runId": "RUN-03",
+      "orderId": "PO-502",
+      "lotId": "LOT-C",
+      "assetIds": [
+        "pump-01",
+        "motor-01"
+      ],
+      "start": "2026-05-12T09:25:00Z",
+      "end": "2026-05-12T10:00:00Z"
+    },
+    {
+      "runId": "RUN-04",
+      "orderId": "PO-503",
+      "lotId": "LOT-D",
+      "assetIds": [
+        "pump-01",
+        "motor-01"
+      ],
+      "start": "2026-05-12T09:40:00Z",
+      "end": "2026-05-12T09:50:00Z"
+    },
+    {
+      "runId": "RUN-05",
+      "orderId": "PO-504",
+      "lotId": "LOT-E",
+      "assetIds": [
+        "pump-02"
+      ],
+      "start": "2026-05-12T07:30:00Z",
+      "end": "2026-05-12T10:00:00Z"
+    }
+  ]
+}

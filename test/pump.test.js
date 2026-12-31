@@ -63,6 +63,8 @@ test('pump handover', { timeout: 12000 }, async t => {
     });
     await t.test('the report uses only maintenance available for this pump at capture time', async () => {
         const report = await run('impacts');
+        assert.equal(report.production.match.orderId, 'PO-501');
+        assert.equal(report.production.match.lotId, 'LOT-A');
         assert.equal(report.lastService.workOrder, 'WO-102');
         assert.equal(report.lastService.assetId, report.assetId);
         assert.ok(Date.parse(report.lastService.at) <= Date.parse(report.capturedAt));
@@ -93,6 +95,8 @@ test('pump handover', { timeout: 12000 }, async t => {
         assert.equal(payload.measurement.componentId, 'Fit02');
         assert.equal(payload.bearing.model, 'BearingB');
         assert.equal(payload.bpfoHz, 100);
+        assert.equal(payload.production.status, 'outside-coverage');
+        assert.equal(payload.production.match, null);
         assert.equal(payload.lastService.workOrder, 'WO-104');
         assert.ok(payload.findings.some(f => f.fault === 'outer-race'));
     });
@@ -114,6 +118,7 @@ test('pump handover', { timeout: 12000 }, async t => {
                 assert.equal(report.rpm, 1500);
                 assert.equal(report.bpfoHz, hz);
                 assert.equal(report.lastService.workOrder, order);
+                assert.equal(report.production.match.lotId, 'LOT-A');
                 assert.equal(report.lastService.point, point);
             }
             assert.deepEqual(baseline.findings, []);
@@ -135,9 +140,28 @@ test('pump handover', { timeout: 12000 }, async t => {
         assert.equal(payload.inputSource, 'mqtt');
         assert.equal(payload.simulated, true);
         assert.equal(payload.bpfoHz, 72);
+        assert.equal(payload.production.match.orderId, 'PO-504');
+        assert.equal(payload.production.match.lotId, 'LOT-E');
         assert.equal(payload.lastService.workOrder, 'WO-103');
         assert.ok(payload.findings.some(f => f.fault === 'outer-race'));
     });
+    // Keep the seeded dashboard hour untouched when writing to the shared demo bucket.
+    if (!globals.storeReport) {
+        await t.test('MES gaps and competing orders preserve the vibration report', async () => {
+            const lookup = flow.find(n => n.name === 'Resolve bearing from AAS');
+            for (const [time, status] of [['09:15', 'unmatched'], ['09:45', 'ambiguous']]) {
+                const pending = once(helper.getNode(output.id), 'input', { signal: AbortSignal.timeout(4000) });
+                helper.getNode(lookup.id).receive({
+                    topic: 'pump-01', capturedAt: '2026-05-12T' + time + ':00Z', rpm: 1500, payload: 'impacts'
+                });
+                const [{ payload }] = await pending;
+                assert.equal(payload.production.status, status);
+                assert.equal(payload.production.match, null);
+                assert.equal(payload.lastService.workOrder, 'WO-102');
+                assert.ok(payload.findings.some(f => f.fault === 'outer-race'));
+            }
+        });
+    }
     await t.test('same-time scenarios remain distinct and MQTT deliveries count once', async () => {
         const first = await run('baseline');
         const other = await run('impacts');

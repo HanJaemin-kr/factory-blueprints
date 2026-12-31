@@ -31,7 +31,7 @@ A missing resource, an unexpected ID or a timeout (three seconds per request) st
 
 ### Editing the sample
 
-The JSON follows the [AAS 3.0.1 environment schema](https://github.com/admin-shell-io/aas-specs-metamodel/blob/IDTA-01001-3-0-1_schemasV3.0.9/schemas/json/aas.json). Installations and BpfoOrder are example-specific conventions. The flow embeds the JSON and resolver to stay importable without a server or filesystem access. After editing aas.json, site.json, bearing.js, sensor.js, measurement.js, timestamp.js or handover.js, run these commands from the repository root and reload the saved flow as described in the [run instructions](../../README.md#run-locally).
+The JSON follows the [AAS 3.0.1 environment schema](https://github.com/admin-shell-io/aas-specs-metamodel/blob/IDTA-01001-3-0-1_schemasV3.0.9/schemas/json/aas.json). Installations and BpfoOrder are example-specific conventions. The flow embeds the JSON and resolver to stay importable without a server or filesystem access. After editing aas.json, site.json, bearing.js, sensor.js, measurement.js, mes.json, mes.js, timestamp.js or handover.js, run these commands from the repository root and reload the saved flow as described in the [run instructions](../../README.md#run-locally).
 
 ```sh
 node blueprints/pump-handover/sync-flow.js
@@ -54,12 +54,21 @@ At the sample time, the bearing in both pumps has an outer-race order of 3.6. At
 | `rpm`, `bpfoHz` | Shaft speed and expected outer-race frequency |
 | `bpfoRatio` | Amplitude relative to the local background, not a probability |
 | `findings`, `warnings` | Rule-based indicators and analysis limitations |
+| `production` | Sample MES snapshot ID, match status, unique run or overlapping candidates |
 | `lastService` | Unique latest completed work order at capture time, or null |
 | `simulated` | True for both sample inputs |
 
 ## Why use the capture time?
 
 The sample was taken at 08:00 UTC on May 12. Pump 02 was serviced half an hour earlier, and Pump 01 had a bearing replacement on May 13. A query for the latest work order alone would give misleading context. The flow filters by asset and time, then selects the latest eligible record. An inspection next to an alert does not establish its cause.
+
+## Production at capture time
+
+**Look up MES production** runs after service lookup for both input paths. The [resolver](mes.js) reads a [sample snapshot](mes.json) for one site and line. Its asset list defines coverage. Run IDs identify intervals, and multiple lots may share a production order. Both motor ends share a lot even when their maintenance records differ.
+
+- Each interval uses `start <= capturedAt < end`. Use timestamps with explicit zones. The snapshot ID and run IDs identify the evidence.
+- `outside-coverage` distinguishes unknown coverage from `unmatched` within the snapshot. Overlaps retain all candidates with `match: null`. Invalid intervals and duplicate run IDs raise errors.
+- New reports include `production` in the stored JSON. Existing reports keep their original evidence. Replaying a stored event ID does not backfill its MES context. Try the [CLI examples](../../README.md#trace-a-production-lot-in-the-sample-mes).
 
 ## MQTT input
 

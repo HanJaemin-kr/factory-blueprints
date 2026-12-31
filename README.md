@@ -12,7 +12,7 @@ The first example covers pump handover. Our goal is to connect equipment, produc
 
 ## Pump handover
 
-**Steps 01 through 11 run today.** Which bearing was fitted when vibration increased, and what maintenance had already been completed?
+**Steps 01 through 11-A run today.** Which bearing was fitted when vibration increased, and what maintenance had already been completed?
 
 ![Motor-driven pump with an amber vibration sensor on the bearing housing and an enlarged cutaway of the ball bearing supporting the shaft.](docs/images/pump-assembly.png)
 
@@ -32,7 +32,7 @@ flowchart TD
     R -->|MQTT| V["Node-RED · analyze vibration"]
     S --> V
     V --> W["Select latest eligible maintenance record"]
-    W --> D["Shift report · Debug"]
+    W --> P["Sample MES · production order and lot"] --> D["Shift report · Debug"]
     classDef source fill:#e8f1ff,stroke:#4774aa,color:#12375f
     classDef result fill:#dcf6ed,stroke:#168069,color:#08473b
     class I,A,M source
@@ -164,9 +164,30 @@ npm run test:grafana
 
 Stop with `docker compose -p factory-step10 --env-file .env.influx stop grafana influx`.
 
+### Trace a production lot in the sample MES
+
+At 08:00 UTC on May 12, 2026, **pump-01** maps to **PO-501 / LOT-A** and **pump-02** to **PO-504 / LOT-E** on the same line. Compare `production.match` and the separate maintenance order in `lastService.workOrder` in **Shift report**.
+
+Query the [read-only MES fixture](blueprints/pump-handover/mes.json) from the repository root without Node-RED or a database.
+
+~~~sh
+npm run mes:lookup -- pump-01 2026-05-12T08:30:00Z
+npm run mes:lookup -- pump-01 2026-05-12T09:15:00Z
+npm run mes:lookup -- pump-01 2026-05-12T09:45:00Z
+~~~
+
+| Capture time (UTC) | `production.status` | Result for pump-01 |
+| --- | --- | --- |
+| 08:30 | `matched` | PO-501 changes from LOT-A to LOT-B |
+| 09:15 | `unmatched` | No matching run within the snapshot |
+| 09:45 | `ambiguous` | Both PO-502 / LOT-C and PO-503 / LOT-D remain candidates |
+| 10:00 | `outside-coverage` | Snapshot coverage ends |
+
+The lookup uses site, line, equipment and capture time. Each run includes its start and excludes its end. Only one matching run populates `match`. Inspect `candidates` for overlaps. Missing records leave the vibration report intact. A gap alone cannot establish a line stop, and a vibration finding cannot establish a defective lot.
+
 ## Roadmap
 
-The next step is **11-A**.
+The next step is **11-B**.
 
 | Phase | Steps | Focus | Acceptance goal |
 | --- | --- | --- | --- |
