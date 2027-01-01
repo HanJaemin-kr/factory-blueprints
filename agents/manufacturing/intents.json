@@ -1,0 +1,18 @@
+{
+  "diagnosis": [
+    "진단", "이상", "고장", "소견", "진동", "근거", "점검", "정비", "수리", "손상",
+    "작업지시", "장착", "베어링 상태", "외륜", "교체 이력", "어디가 문제인지", "조치 내역",
+    "diagnosis", "diagnostic", "vibration", "bearing fault", "damage", "evidence",
+    "inspection", "repair", "maintenance", "work order", "confirmed", "installed bearing",
+    "anomaly", "BPFO", "CMMS"
+  ],
+  "production": [
+    "생산", "로트", "공정", "배치", "품질", "돌리던 제품", "만들던 제품",
+    "lot", "batch", "production", "quality", "what was running", "MES"
+  ],
+  "spares": [
+    "재고", "가용", "예비품", "교체용", "창고", "부품 수량", "예약", "동일 사양", "같은 사양",
+    "다른 설비", "자재", "몇 개 남았", "stock", "spare", "inventory", "warehouse", "available",
+    "reservation", "same specification", "same bearing", "other assets", "replacement parts", "ERP"
+  ]
+}
