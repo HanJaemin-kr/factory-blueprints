@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "aliases": [
+    {
+      "siteId": "factory-01",
+      "code": "LOCAL-P7",
+      "assetId": "pump-01",
+      "aasId": "pump-01",
+      "measurementPointId": "pump-bearing-radial"
+    },
+    {
+      "siteId": "factory-02",
+      "code": "LOCAL-P7",
+      "assetId": "pump-01",
+      "aasId": "factory-02-pump-01",
+      "measurementPointId": "pump-bearing-radial"
+    }
+  ]
+}
