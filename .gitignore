@@ -1,4 +1,5 @@
 node_modules/
+/agents/handover/*.gguf
 .runtime/
 .env*
 *.log

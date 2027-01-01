@@ -28,6 +28,8 @@
     "analyzer:demo": "node contracts/analyzer/demo.js",
     "agent:ask": "node agents/manufacturing",
     "agent:demo": "node agents/manufacturing --demo",
+    "handover:draft": "node agents/handover",
+    "handover:demo": "node agents/handover --demo",
     "mcp:serve": "node mcp/evidence",
     "mcp:demo": "node mcp/evidence/demo.js",
     "evidence:serve": "node api/evidence",
