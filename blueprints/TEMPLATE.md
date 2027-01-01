@@ -2,6 +2,8 @@
 
 What question does the operator need to answer? Give one example of a decision the output can support.
 
+Register the workflow in [the searchable catalog](../catalog/README.md#add-an-entry) with a bilingual title, a decision it supports and a runnable command.
+
 ## Try it
 
 - Link the runnable example and list its runtime and dependencies. For Node-RED, include the exported flow and palette versions.

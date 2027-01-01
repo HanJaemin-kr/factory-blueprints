@@ -12,6 +12,8 @@
     "test:sdk": "node --test sdk/test.js",
     "module:check": "node modules",
     "test:modules": "node --test modules/test.js",
+    "catalog": "node catalog",
+    "catalog:build": "node catalog --build",
     "influx:init": "node blueprints/pump-handover/influx.js init",
     "start:influx": "node --env-file=.env.influx node_modules/node-red/red.js --userDir .runtime --settings ./settings.js",
     "influx:read": "node --env-file=.env.influx blueprints/pump-handover/influx.js",

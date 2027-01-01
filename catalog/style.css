@@ -1,0 +1,57 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f8;color:#112d3b;font:15px/1.55 "Segoe UI","Malgun Gothic",sans-serif;word-break:keep-all}
+.wrap{width:min(1180px,92%);margin:auto}
+button,select,input{font:inherit;color:inherit}
+button,select,a{cursor:pointer}
+button{border:0;background:none;padding:0}
+button:hover,a:hover{color:#007967}
+:focus-visible{outline:3px solid #18a997;outline-offset:3px}
+header{background:#082835;color:white;border-bottom:1px solid #ffffff28}
+nav,.brand,.search,.toolbar,.meta,.bottom,.copy,#quick,.tags{display:flex;align-items:center;gap:10px}
+nav,.toolbar,.bottom{justify-content:space-between}
+nav{height:66px}
+.brand{font-size:20px;letter-spacing:-.5px;font-weight:700}
+#lang{border:1px solid #83a0ab;border-radius:7px;padding:4px 13px;font-size:14px}
+#lang:hover,#quick button:hover{background:#ffffff20;color:white}
+.hero{color:white;background:linear-gradient(90deg,#082835 8%,#082835 34%,#082835e8 43%,#08283530 80%),url(../docs/images/factory-overview.png) right 50% / 66% auto no-repeat,#082835;padding:35px 0 33px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(29px,3.4vw,43px);letter-spacing:-1.6px}
+.hero p{color:#ceDFE4;margin:2px 0 22px;font-size:16px}
+.search{background:white;color:#46616d;max-width:595px;padding:0 17px;height:56px;border-radius:10px}
+.search:focus-within{box-shadow:0 0 0 3px #56dcb8}
+input{outline:none!important;min-width:0;flex:1;border:0;background:none;color:#122c37;font-size:16px}
+kbd{padding:0 8px;border:1px solid #d8e1e6;border-radius:5px;color:#677e86}
+#quick{margin-top:14px;font-size:13px;color:#d4e8ec;flex-wrap:wrap}
+#quick button{border:1px solid #7aa0a9;border-radius:20px;padding:2px 12px;color:white}
+.layout{display:grid;grid-template-columns:205px minmax(0,1fr);gap:40px;padding:32px 0 70px}
+h2{font-size:18px;letter-spacing:-.4px}
+aside h2{font-size:14px;color:#536973;margin:8px 10px 18px}
+#filters button{display:flex;width:100%;justify-content:space-between;padding:11px 13px;margin-bottom:4px;font-weight:600;border-radius:8px}
+#filters span{font-size:14px;opacity:.8}
+#filters button[aria-pressed=true]{background:#d5f2ea;color:#006554}
+#note{font-size:13px;color:#506772;margin:20px 8px;border-top:1px solid #cedce2;padding-top:18px}
+.toolbar{margin-bottom:19px}
+select,#reset{background:white;border:1px solid #ccd9de;border-radius:7px;font-size:14px;padding:7px 12px}
+#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+article{background:white;border:1px solid #dbe4e8;box-shadow:0 2px 4px #102d3b05;padding:21px 23px;border-radius:13px;display:flex;flex-direction:column;min-width:0}
+.meta{font-size:13px;font-weight:600;color:#45606d}
+.icon{background:#dbf4ed;color:#006952;display:grid;place-items:center;width:34px;height:34px;border-radius:9px}
+.operations .icon{background:#e5effe;color:#295caf}
+.integration .icon{background:#e4f2fb;color:#186997}
+.knowledge .icon{background:#fff1da;color:#915718}
+.ai .icon{background:#eee7ff;color:#6246b2}
+.type{margin-left:auto;font-weight:500;color:#647781}
+.blueprint .type{color:#006450;background:#dbf4ed;padding:2px 10px;border-radius:5px;font-weight:700}
+h3{font-size:21px;letter-spacing:-.65px;margin:13px 0 5px;overflow-wrap:anywhere}
+article p{color:#506572;flex:1;min-height:47px;overflow-wrap:anywhere}
+.tags{flex-wrap:wrap;margin:13px 0 18px;gap:6px}
+.tags button{background:#f1f5f7;color:#405b68;padding:2px 8px;border-radius:5px;font-size:12px}
+.tags button:hover{background:#d5f2ea}
+.bottom{border-top:1px solid #e4eaee;padding-top:14px;flex-wrap:wrap}
+.copy{font-size:13px;max-width:100%;color:#344f5e;overflow-wrap:anywhere;text-align:left}
+.copy svg{flex-shrink:0}
+a{color:#007461;font-weight:600;text-decoration:none;font-size:14px}
+#reset{margin-top:16px}
+@media(max-width:1050px){.layout{grid-template-columns:165px minmax(0,1fr);gap:20px}article{padding:17px}.search{max-width:65%}}
+@media(max-width:920px){.layout{display:block}aside h2{display:none}#filters{display:flex;overflow:auto;gap:8px}#filters button{flex:none;width:auto;gap:10px;padding:7px 10px}#note{margin:8px 0 18px;padding:0;border:0}.layout{padding-top:20px}}
+@media(max-width:740px){#filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#filters button{gap:3px;font-size:13px;margin:0;padding:7px 6px}#cards{grid-template-columns:1fr}.hero{padding:24px 0;background-size:cover,cover;background-image:linear-gradient(90deg,#082835fa,#082835bb),url(../docs/images/factory-overview.png)}.search{max-width:none;height:50px}.brand{font-size:17px}#quick{gap:6px}#quick button{padding:2px 8px}.hero p{font-size:14px}kbd{display:none}nav{height:56px}.toolbar{margin-bottom:12px}#lang{padding:3px 8px}}

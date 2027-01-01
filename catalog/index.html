@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factory Blueprints · Catalog</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script>
+<script defer src="search.js"></script>
+<script defer src="ui.js"></script>
+</head>
+<body>
+<header><nav class="wrap">
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#61ebc6" d="M2 28V13l9 5v-6l9 5V4h7l2 24z"/><path stroke="#062a34" stroke-width="3" d="M7 23h4m3 0h4m3 0h4"/></svg>Factory Blueprints</div>
+<button id="lang" type="button">English</button>
+</nav></header>
+<main>
+<section class="hero"><div class="wrap">
+<h1 id="title">Blueprint 카탈로그</h1>
+<p id="intro"></p>
+<label class="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<input type="search" id="query" autocomplete="off" maxlength="100"><kbd>/</kbd></label>
+<div id="quick"></div>
+</div></section>
+<div class="wrap layout">
+<aside><h2 id="topics"></h2><div id="filters"></div><p id="note"></p></aside>
+<section><div class="toolbar"><h2 id="count" aria-live="polite"></h2>
+<select id="kind"><option value=""></option><option value="blueprint">Blueprint</option><option value="example"></option></select></div>
+<div id="cards"></div><button id="reset" hidden></button>
+</section>
+</div>
+</main>
+<template id="card">
+<article>
+<div class="meta"><span class="icon"></span><span class="topic"></span><span class="type"></span></div>
+<h3></h3><p></p><div class="tags"></div>
+<div class="bottom"><button class="copy"><code></code><svg viewBox="0 0 20 20" fill="none" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M4 13H3V3h10v1"/></svg></button><a target="_blank" rel="noopener"></a></div>
+</article>
+</template>
+</body></html>
