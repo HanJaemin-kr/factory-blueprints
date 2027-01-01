@@ -75,7 +75,8 @@ flowchart LR
     ASK["한영 질문"] --> AGENT["제조 에이전트"] --> MCP["MCP 클라이언트"] -->|stdio| TOOLS["읽기 전용 도구 5개"]
     AGENT --> DRAFT["로컬 LLM 근거 선택"] --> VERIFY["출처 검증과 초안 조립"] --> HUMAN["담당자 검토"]
     TOOLS -->|기본 조회 서비스| V
-    TOOLS -->|로컬 API 연결 시| API
+    TOOLS -->|로컬 API 연결 시| JS["JavaScript SDK"] --> API
+    PY["Python SDK"] --> API
     API --> DETAIL["측정 근거와 조회 시각까지의 점검 결과"]
 ```
 
@@ -96,6 +97,19 @@ flowchart LR
 ```
 
 [Compare both analyzers / 비교 실험](anomaly/README.md). The pump handover flow continues to use vibration rules.
+
+## Optional REST lookup · 선택형 MES·ERP 조회
+
+```mermaid
+flowchart LR
+    H["Report JSON"] --> A["Site binding"]
+    A -->|GET| M["MES lots"]
+    A -->|GET| E["ERP reservations"]
+    M & E --> T["Capture-time evidence"]
+    T --> R["Updated report copy"]
+```
+
+[REST setup / 연동 안내](../../adapters/mes-erp/README.md) · Tested with local synthetic HTTP endpoints only. 기존 흐름과 별도로 실행하며 실서버 연동은 미검증입니다.
 
 ## Proposed integrations · 확장 계획
 

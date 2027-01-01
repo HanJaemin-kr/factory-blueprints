@@ -14,7 +14,7 @@
 | 지식 설계 | 온톨로지의 범위가 실제 조회보다 커질 수 있습니다. | 현장 질문과 반례를 먼저 수집합니다. 장비·고장·진단·정비 관계는 답변에 필요한 만큼 정의합니다. |
 | 외부 기여 | 현장 전문가가 실행 플로우 전체를 작성하기는 어렵습니다. | 사례, 데이터 매핑, 반례, 검증 결과, 문서도 독립적으로 받습니다. |
 
-**현재 범위**는 [펌프 예제](../blueprints/pump-handover/README.md)와 [구현 구조도](../blueprints/pump-handover/architecture.md)에서 확인할 수 있습니다. 01~09는 실행 가능하고 09-A와 09-E의 첫 문서가 마련됐습니다. 09-B~09-D는 [측정 규격 v1.0](../contracts/README.md#한국어)으로 구현했습니다. 10번은 InfluxDB 저장과 조회를 지원합니다. 10-A에서 모터 양쪽을 검증했습니다. 11번은 [Grafana 대시보드](../README.ko.md#grafana에서-측정-추세와-정비-이력-확인)를 제공합니다. 11-A는 [모의 MES에서 생산 LOT를 조회](../README.ko.md#모의-mes에서-생산-lot-조회)합니다. 11-B는 [모의 ERP 재고를 조회](../README.ko.md#모의-erp에서-베어링-재고-조회)합니다. 11-C는 [CMMS 정비 이력](../README.ko.md#모의-cmms-정비-작업지시와-완료-이력)을 제공합니다. 11-D는 [두 사업장을 비교](../README.ko.md#두-사업장의-같은-시각-비교)합니다. 11-E는 [생산 영향 검토](../README.ko.md#생산-영향-검토)를 지원합니다. 12번은 [공통 용어](../knowledge/README.md#한국어)를 정의합니다. 12-A는 [장비 온톨로지](../knowledge/equipment/README.md#한국어)를 제공합니다. 12-B는 [고장 유형과 적용 대상](../knowledge/failure/README.md#한국어)을 연결합니다. 12-C는 [진단 근거와 가설](../knowledge/diagnosis/README.md#한국어)을 연결합니다. 12-D는 [정비 조치와 점검 결과](../knowledge/maintenance/README.md#한국어)를 연결합니다. 12-E는 [생산 구간과 자재 재고](../knowledge/production/README.md#한국어)를 연결합니다. 13은 [AAS 의미 식별자](../knowledge/aas/README.md#한국어)를 장비 온톨로지에 연결합니다. 13-A는 [SHACL 검증](../knowledge/shacl/README.md#한국어)을 제공합니다. 14는 [지식 그래프 조회](../knowledge/graph/README.md#한국어)를 제공합니다. 14-A는 [현장 질문과 반례](../knowledge/questions/README.md#한국어)를 자동 검증합니다. 15는 [진단 분석기 공통 입출력](../contracts/analyzer/README.md#한국어)을 제공합니다. 15-A는 [ML과 진동 규칙 비교](../blueprints/pump-handover/anomaly/README.md#한국어)를 제공합니다. 16은 [읽기 전용 근거 조회 API](../api/evidence/README.md#한국어)를 제공합니다. 16-A는 [읽기 전용 MCP 도구](../mcp/evidence/README.md#한국어)를 제공합니다. 17은 [제조 에이전트](../agents/manufacturing/README.md#한국어)를 제공합니다. 18은 [출처가 있는 인수인계 초안](../agents/handover/README.md#한국어)을 제공합니다. 18-A는 [인수인계 평가](../agents/handover/EVALUATION.md#한국어)를 제공합니다. 19부터는 제안이며 번호는 작업 순서를 나타냅니다. 기여와 현장 피드백은 모든 단계에서 받습니다.
+**현재 범위**는 [펌프 예제](../blueprints/pump-handover/README.md)와 [구현 구조도](../blueprints/pump-handover/architecture.md)에서 확인할 수 있습니다. 01~09는 실행 가능하고 09-A와 09-E의 첫 문서가 마련됐습니다. 09-B~09-D는 [측정 규격 v1.0](../contracts/README.md#한국어)으로 구현했습니다. 10번은 InfluxDB 저장과 조회를 지원합니다. 10-A에서 모터 양쪽을 검증했습니다. 11번은 [Grafana 대시보드](../README.ko.md#grafana에서-측정-추세와-정비-이력-확인)를 제공합니다. 11-A는 [모의 MES에서 생산 LOT를 조회](../README.ko.md#모의-mes에서-생산-lot-조회)합니다. 11-B는 [모의 ERP 재고를 조회](../README.ko.md#모의-erp에서-베어링-재고-조회)합니다. 11-C는 [CMMS 정비 이력](../README.ko.md#모의-cmms-정비-작업지시와-완료-이력)을 제공합니다. 11-D는 [두 사업장을 비교](../README.ko.md#두-사업장의-같은-시각-비교)합니다. 11-E는 [생산 영향 검토](../README.ko.md#생산-영향-검토)를 지원합니다. 12번은 [공통 용어](../knowledge/README.md#한국어)를 정의합니다. 12-A는 [장비 온톨로지](../knowledge/equipment/README.md#한국어)를 제공합니다. 12-B는 [고장 유형과 적용 대상](../knowledge/failure/README.md#한국어)을 연결합니다. 12-C는 [진단 근거와 가설](../knowledge/diagnosis/README.md#한국어)을 연결합니다. 12-D는 [정비 조치와 점검 결과](../knowledge/maintenance/README.md#한국어)를 연결합니다. 12-E는 [생산 구간과 자재 재고](../knowledge/production/README.md#한국어)를 연결합니다. 13은 [AAS 의미 식별자](../knowledge/aas/README.md#한국어)를 장비 온톨로지에 연결합니다. 13-A는 [SHACL 검증](../knowledge/shacl/README.md#한국어)을 제공합니다. 14는 [지식 그래프 조회](../knowledge/graph/README.md#한국어)를 제공합니다. 14-A는 [현장 질문과 반례](../knowledge/questions/README.md#한국어)를 자동 검증합니다. 15는 [진단 분석기 공통 입출력](../contracts/analyzer/README.md#한국어)을 제공합니다. 15-A는 [ML과 진동 규칙 비교](../blueprints/pump-handover/anomaly/README.md#한국어)를 제공합니다. 16은 [읽기 전용 근거 조회 API](../api/evidence/README.md#한국어)를 제공합니다. 16-A는 [읽기 전용 MCP 도구](../mcp/evidence/README.md#한국어)를 제공합니다. 17은 [제조 에이전트](../agents/manufacturing/README.md#한국어)를 제공합니다. 18은 [출처가 있는 인수인계 초안](../agents/handover/README.md#한국어)을 제공합니다. 18-A는 [인수인계 평가](../agents/handover/EVALUATION.md#한국어)를 제공합니다. 19는 [Python·JavaScript SDK](../sdk/README.md#한국어)를 제공합니다. 20은 [외부 모듈 호환성 검증](../modules/README.md#한국어)을 제공합니다. 21은 [Blueprint 카탈로그](../catalog/README.md#한국어)를 제공합니다. 22는 [MES·ERP REST 어댑터](../adapters/mes-erp/README.md#한국어)를 로컬 모의 서버로 검증했습니다. 23부터는 제안이며 번호는 작업 순서를 나타냅니다. 기여와 현장 피드백은 모든 단계에서 받습니다.
 
 <a id="phase-1"></a>
 
@@ -108,11 +108,11 @@
 
 | 순서 | 작업 | 상태 |
 | --- | --- | --- |
-| 19 | 반복 사용 사례에 맞춘 Python·JavaScript SDK 개발 | 다음 |
-| 20 | 외부 모듈 호환성 검증 | 계획 |
-| 21 | 검색 가능한 Blueprint 목록 제공 | 계획 |
-| 22 | 어댑터로 실제 MES·ERP 연결 | 계획 |
-| 23 | 산업별 사례 확장 | 계획 |
+| 19 | 반복 사용 사례에 맞춘 Python·JavaScript SDK 개발 | 구현 |
+| 20 | 외부 모듈 호환성 검증 | 구현 |
+| 21 | 검색 가능한 Blueprint 목록 제공 | 구현 |
+| 22 | MES·ERP REST 어댑터 연결 | 구현 · 실서버 미검증 |
+| 23 | 산업별 사례 확장 | 다음 |
 | 24 | 공개 동의를 받은 현장 검증 결과와 한계 기록 | 계획 |
 
 ## 기여와 현장 검토

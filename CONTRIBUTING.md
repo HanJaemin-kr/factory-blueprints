@@ -21,11 +21,36 @@ For equipment or unit changes, run `npm run shacl:check` after `npm ci`. To vali
 
 Check the [step status](docs/ROADMAP.md) before proposing a dependency on a future service. A standalone fixture or a design note can come first.
 
+## MES and ERP adapters · MES·ERP 어댑터
+
+Use [synthetic HTTP responses](adapters/mes-erp/README.md) and `node --test test/systems.test.js` to verify a mapping. Include an incorrect scope and an incomplete response. Keep credentials, site addresses and real order data private.
+
+[모의 응답](adapters/mes-erp/README.md#한국어)으로 다른 사업장·품목과 불완전한 응답을 거부하는지 확인하세요. 인증 정보, 현장 주소와 실제 생산·주문 내역은 제외하세요.
+
+## Catalog · 목록 등록
+
+Follow the [catalog guide](catalog/README.md#add-an-entry) to add bilingual metadata, rebuild the browser list and test your entry.
+
+[카탈로그 안내](catalog/README.md#한국어)에 따라 한영 설명을 등록하고 브라우저 목록을 갱신한 뒤 검색을 확인하세요.
+
+## Module compatibility · 외부 모듈 호환성
+
+Use the [compatibility guide](modules/README.md) to check a site alias or a trusted analyzer. Attach the `--json` results, a synthetic example and a failure case. Run `npm run test:modules` to exercise both languages.
+
+[검증 안내](modules/README.md#한국어)에 따라 현장 코드나 신뢰하는 분석기를 검사하세요. `--json` 결과와 모의 입력, 실패 사례를 함께 첨부하세요. `npm run test:modules`로 두 언어를 검증합니다.
+
 ## Analyzer adapters · 분석기 연결
 
 Start with the [v1.0 contract and RMS example](contracts/analyzer/README.md). Run `npm run analyzer:demo -- --details` and `npm test`. Keep input and output examples synthetic. Include the expected units and a failure case.
 
 [분석기 규격과 RMS 예제](contracts/analyzer/README.md#한국어)를 참고하세요. 가상 입력과 결과, 기대 단위, 분석이 불가능한 경우를 함께 제시하세요.
+
+## Python and JavaScript SDKs · 조회 SDK
+
+Run `npm run test:sdk` with Node.js and Python after changing the [clients](sdk/README.md) or HTTP contract.
+Keep the same event identity, inspection cutoff and error codes in both languages.
+
+[SDK](sdk/README.md#한국어)나 HTTP 규격을 변경하면 `npm run test:sdk`로 두 언어의 측정 식별자, 점검 기준 시각과 오류 코드를 비교하세요.
 
 ## Read-only MCP tools · MCP 조회 도구
 

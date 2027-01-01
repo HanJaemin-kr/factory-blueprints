@@ -1,6 +1,6 @@
 # Factory Blueprints
 
-[한국어](README.ko.md) · [Run locally](#run-locally) · [Roadmap](#roadmap) · [First contributions](#first-contributions)
+[한국어](README.ko.md) · [Search blueprints](catalog/README.md) · [Run locally](#run-locally) · [Roadmap](#roadmap) · [First contributions](#first-contributions)
 
 **Can the same manufacturing question be answered at two different sites?** Factory Blueprints shares runnable examples, sample data, design decisions and tests so teams can reuse manufacturing knowledge across plants.
 
@@ -12,7 +12,7 @@ The first example covers pump handover. Our goal is to connect equipment, produc
 
 ## Pump handover
 
-**Steps 01 through 18-A run today.** Which bearing was fitted when vibration increased, and what maintenance had already been completed?
+**Steps 01 through 22 run today.** Which bearing was fitted when vibration increased, and what maintenance had already been completed?
 
 ![Motor-driven pump with an amber vibration sensor on the bearing housing and an enlarged cutaway of the ball bearing supporting the shaft.](docs/images/pump-assembly.png)
 
@@ -542,9 +542,62 @@ flowchart LR
 
 Human review time stays unmeasured in automatic runs. Use `npm run handover:review` for a separate timed session.
 
+## Python and JavaScript SDKs
+
+Run `npm run evidence:serve` and follow the [local package examples](sdk/README.md) to compare production lots, stock and later inspection outcomes for one observation in either language.
+
+```mermaid
+flowchart LR
+    P["Python app"] --> PY["Python SDK"]
+    J["Node.js app"] --> JS["JavaScript SDK"]
+    M["MCP server in HTTP mode"] --> JS
+    PY --> API["Read-only evidence API"]
+    JS --> API
+    API --> G["Synthetic knowledge graph"]
+```
+
+`npm run test:sdk` compares both clients using a temporary server it starts automatically.
+
+## Module compatibility
+
+Run `npm run module:check` to try the two-site mapping and JavaScript analyzer. Follow the [contributor guide](modules/README.md) to check your own mapping or Python and JavaScript entry files.
+
+```mermaid
+flowchart LR
+    M["Site mapping JSON"] --> A["Check site, asset, AAS and point"]
+    P["Python or JavaScript analyzer"] --> C["Test v1.0 with baseline and impact signals"]
+    A --> R["Per-module results"]
+    C --> R
+```
+
+Only run trusted analyzers. They execute with your permissions. The checker leaves default site configuration intact and does not deploy modules.
+
+## Blueprint catalog
+
+Open `catalog/index.html` in a browser from a local checkout. Search in English or Korean, filter full blueprints and individual examples by topic and copy their commands. [Search and contribution guide](catalog/README.md)
+
+```sh
+npm run catalog -- pump MES --lang en
+npm run catalog -- --kind blueprint --lang en
+```
+
+## MES and ERP REST adapters
+
+Use `npm run systems:demo` to query temporary HTTP fixtures. At 08:00 UTC, LOT-A is assigned and three units are available. At 09:45 the two assignments overlap and no unreserved units remain.
+
+```mermaid
+flowchart LR
+    E["Capture time and AAS specification"] --> B["Site asset and item mapping"]
+    B --> M["MES read"] --> P["Production lots and candidates"]
+    B --> R["ERP read"] --> S["Reservations and available stock"]
+    P & S --> H["Handover evidence and impact review"]
+```
+
+See [site setup](adapters/mes-erp/README.md) for read-only HTTPS endpoints and refreshing an existing report. The default Node-RED flow retains its synthetic fixtures. Live vendor systems have not been tested.
+
 ## Roadmap
 
-**Phase 2 examples are available.** Steps 09-B through 09-D add [measurement metadata v1.0](contracts/README.md) to each report. Step 10 adds InfluxDB storage. Step 10-A reuses the analyzer at both motor ends. Step 11 displays trends and gaps in Grafana. Step 11-A links sample MES runs and lots. Step 11-B checks sample ERP stock and reservations. Step 11-C reconstructs CMMS work orders at capture time. Step 11-D maps asset codes and local times across sites. Step 11-E reports candidates for review and missing evidence. Step 12 defines shared identity, time and unit rules. Step 12-A links equipment, components and installation periods. Step 12-B links failure modes to applicable targets. Step 12-C links observations, methods, evidence and hypotheses. Step 12-D links maintenance actions and inspection outcomes. Step 12-E links production runs and material stock. Step 13 maps AAS semantic identifiers to equipment terms. Step 13-A checks required relationships and units with SHACL. Step 14 adds knowledge graph queries. Step 14-A checks field questions and counterexamples. Step 15 defines a common analyzer interface. Step 15-A compares ML anomaly detection with vibration rules. Step 16 exposes evidence through a read-only API. Step 16-A exposes five read-only MCP tools. Step 17 combines evidence across domains in one agent. Step 18 generates a cited handover draft. Step 18-A evaluates facts, citations and review time. Next is **19 · Build Python and JavaScript SDKs for recurring use cases**.
+**Phase 2 examples are available.** Steps 09-B through 09-D add [measurement metadata v1.0](contracts/README.md) to each report. Step 10 adds InfluxDB storage. Step 10-A reuses the analyzer at both motor ends. Step 11 displays trends and gaps in Grafana. Step 11-A links sample MES runs and lots. Step 11-B checks sample ERP stock and reservations. Step 11-C reconstructs CMMS work orders at capture time. Step 11-D maps asset codes and local times across sites. Step 11-E reports candidates for review and missing evidence. Step 12 defines shared identity, time and unit rules. Step 12-A links equipment, components and installation periods. Step 12-B links failure modes to applicable targets. Step 12-C links observations, methods, evidence and hypotheses. Step 12-D links maintenance actions and inspection outcomes. Step 12-E links production runs and material stock. Step 13 maps AAS semantic identifiers to equipment terms. Step 13-A checks required relationships and units with SHACL. Step 14 adds knowledge graph queries. Step 14-A checks field questions and counterexamples. Step 15 defines a common analyzer interface. Step 15-A compares ML anomaly detection with vibration rules. Step 16 exposes evidence through a read-only API. Step 16-A exposes five read-only MCP tools. Step 17 combines evidence across domains in one agent. Step 18 generates a cited handover draft. Step 18-A evaluates facts, citations and review time. Step 19 provides Python and JavaScript clients. Step 20 checks site mappings and external analyzers. Step 21 adds a searchable catalog. Step 22 adds MES and ERP REST adapters tested on local HTTP fixtures. Next is **23 · Extend the examples to other industries**.
 
 | Phase | Steps | Focus | Acceptance goal |
 | --- | --- | --- | --- |
@@ -559,7 +612,7 @@ Human review time stays unmeasured in automatic runs. Use `npm run handover:revi
 
 ### Target architecture · planned
 
-**Which lot was running when vibration increased, and was a replacement part available?** Start with read-only samples from manufacturing execution (MES), enterprise resource planning (ERP) and maintenance management (CMMS) systems. Connections to live MES and ERP systems come later at step 22.
+**Which lot was running when vibration increased, and was a replacement part available?** Start with read-only samples from manufacturing execution (MES), enterprise resource planning (ERP) and maintenance management (CMMS) systems. The [step 22 REST adapters](adapters/mes-erp/README.md) run separately. Live vendor validation is pending.
 
 The diagram below shows the initial design. See [graph queries](#query-the-knowledge-graph) for the current offline implementation.
 
