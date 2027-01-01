@@ -1,0 +1,85 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Factory Blueprints analyzer input v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "event",
+    "point",
+    "capturedAt",
+    "simulated",
+    "signal",
+    "context"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "event": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "point": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "capturedAt": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$"
+    },
+    "simulated": {
+      "type": "boolean"
+    },
+    "signal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quantity",
+        "unit",
+        "sampleRateHz",
+        "values"
+      ],
+      "properties": {
+        "quantity": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9._-]*$"
+        },
+        "unit": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "sampleRateHz": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "rpm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "bpfoOrder": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "specificationId": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    }
+  }
+}

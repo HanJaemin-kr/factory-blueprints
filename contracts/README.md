@@ -1,6 +1,6 @@
 # Measurement metadata v1.0
 
-[한국어](#한국어) · [JSON Schema](measurement.schema.json) · [Example](measurement.example.json) · [Pump flow](../blueprints/pump-handover/README.md)
+[한국어](#한국어) · [Analyzer interface / 분석기 규격](analyzer/README.md) · [JSON Schema](measurement.schema.json) · [Example](measurement.example.json) · [Pump flow](../blueprints/pump-handover/README.md)
 
 The [schema](measurement.schema.json) describes `Shift report.payload.measurement`. The incoming MQTT frame carries raw samples. The report keeps their metadata, diagnosis and work order. Existing top-level report fields remain available.
 
@@ -12,6 +12,8 @@ The [schema](measurement.schema.json) describes `Shift report.payload.measuremen
 | Which time matters? | Use `capturedAt` for component and service history. The flow stamps `receivedAt` at ingress before the AAS request. Both metadata timestamps use UTC with millisecond precision. |
 | Which units? | `accelerationUnit` is g. One second of single-axis data requires `sampleCount` to equal `sampleRateHz`. The pump adapter checks this relationship and validates the source timestamp before normalization. Shaft speed is in rpm. |
 | Where did it come from? | `inputSource` identifies the transport. `simulated` identifies synthetic data even over MQTT. `bearingSource` in the report identifies local AAS or BaSyx. |
+
+[Shared terms and validation · 공통 용어와 검증](../knowledge/README.md) apply to normalized metadata. The report carries references in a separate `semantics` object.
 
 ## Delivery and correction rules
 

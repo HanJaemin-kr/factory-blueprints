@@ -1,0 +1,44 @@
+@prefix pm: <urn:factory-blueprints:production:> .
+@prefix eq: <urn:factory-blueprints:equipment:> .
+@prefix dx: <urn:factory-blueprints:diagnosis:> .
+@prefix mt: <urn:factory-blueprints:maintenance:> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+pm:ontology a owl:Ontology ; rdfs:label "Production and materials"@en, "생산과 자재"@ko .
+pm:key a owl:AnnotationProperty ; rdfs:comment "Ordered fields of the site-scoped identifier."@en .
+
+pm:ProductionOrder a owl:Class ; rdfs:label "Production order"@en, "생산 작업지시"@ko ;
+    pm:key "siteId lineId orderId" .
+pm:Run a owl:Class ; rdfs:label "Production run"@en, "생산 구간"@ko ;
+    pm:key "siteId lineId runId" .
+pm:Lot a owl:Class ; rdfs:label "Production lot"@en, "생산 LOT"@ko ;
+    pm:key "siteId lineId lotId" .
+pm:Item a owl:Class ; rdfs:label "Material item"@en, "자재 품목"@ko ;
+    pm:key "siteId itemId" .
+pm:Warehouse a owl:Class ; rdfs:label "Warehouse"@en, "창고"@ko ;
+    pm:key "siteId warehouseId" .
+pm:Balance a owl:Class ; rdfs:label "Stock balance"@en, "시점별 재고"@ko ;
+    pm:key "siteId warehouseId snapshotId itemId" .
+pm:Reservation a owl:Class ; rdfs:label "Stock reservation"@en, "재고 예약"@ko ;
+    pm:key "siteId warehouseId snapshotId itemId reservationId" .
+
+[] a owl:AllDisjointClasses ;
+    owl:members (pm:ProductionOrder pm:Run pm:Lot pm:Item pm:Warehouse pm:Balance pm:Reservation) .
+
+pm:matchedRun a owl:ObjectProperty ; rdfs:domain dx:Observation ; rdfs:range pm:Run .
+pm:candidateRun a owl:ObjectProperty ; rdfs:domain dx:Observation ; rdfs:range pm:Run .
+pm:order a owl:ObjectProperty ; rdfs:domain pm:Run ; rdfs:range pm:ProductionOrder .
+pm:lot a owl:ObjectProperty ; rdfs:domain pm:Run ; rdfs:range pm:Lot .
+pm:usesAsset a owl:ObjectProperty ; rdfs:domain pm:Run ; rdfs:range eq:Asset .
+pm:specification a owl:ObjectProperty ; rdfs:domain pm:Item ; rdfs:range eq:Specification .
+pm:item a owl:ObjectProperty ; rdfs:domain pm:Balance ; rdfs:range pm:Item .
+pm:warehouse a owl:ObjectProperty ; rdfs:domain pm:Balance ; rdfs:range pm:Warehouse .
+pm:reservation a owl:ObjectProperty ; rdfs:domain pm:Balance ; rdfs:range pm:Reservation .
+pm:observedBalance a owl:ObjectProperty ; rdfs:domain dx:Observation ; rdfs:range pm:Balance .
+pm:installedBy a owl:ObjectProperty ; rdfs:domain eq:Component ; rdfs:range mt:Action .
+pm:onHand a owl:DatatypeProperty ; rdfs:domain pm:Balance ; rdfs:range xsd:nonNegativeInteger .
+pm:reserved a owl:DatatypeProperty ; rdfs:domain pm:Balance ; rdfs:range xsd:nonNegativeInteger .
+pm:available a owl:DatatypeProperty ; rdfs:domain pm:Balance ; rdfs:range xsd:nonNegativeInteger .
+pm:quantity a owl:DatatypeProperty ; rdfs:domain pm:Reservation ; rdfs:range xsd:nonNegativeInteger .

@@ -48,8 +48,78 @@ test('pump handover', { timeout: 12000 }, async t => {
         return msg.payload;
     }
 
+    await t.test('two site codes and offsets resolve independently through Inject and MQTT', async () => {
+        const eventId = require('node:crypto').randomUUID();
+        const validate = helper.getNode(flow.find(n => n.name === 'Validate sensor frame').id);
+        for (const [site, code, prefix, hz, lot, stock, service] of [
+            ['factory-01', 'P-101', 'plant/line-1', 90, 'LOT-A', 3, 'WO-102'],
+            ['factory-02', 'B-P07', 'west/cell-7', 100, 'WEST-01', 4, 'MT-91']
+        ]) {
+            const inject = await run('impacts', code);
+            const frame = require('../blueprints/pump-handover/publish')(code, 'impacts', undefined, site);
+            frame.eventId = eventId;
+            const pending = once(helper.getNode(output.id), 'input', { signal: AbortSignal.timeout(4000) });
+            validate.receive({ topic: prefix + '/' + code + '/vibration', payload: JSON.stringify(frame) });
+            const [{ payload }] = await pending;
+            assert.equal(payload.measurement.eventId, eventId);
+            for (const report of [inject, payload]) {
+                assert.ok(validateEvent(report.measurement));
+                assert.equal(report.measurement.siteId, site);
+                assert.equal(report.semantics.asOf, report.measurement.capturedAt);
+                assert.equal(report.equipment.status, 'matched');
+                assert.equal(report.equipment.installation, report.semantics.refs.installation);
+                assert.equal(report.equipment.part, 'urn:factory-blueprints:ref:part:' + site + ':BR-001');
+                assert.equal(report.impact.evidence.part, report.equipment.part);
+                const mode = report.failureModes.find(m => m.code === 'outer-race');
+                assert.equal(mode.status, 'candidate');
+                assert.equal(mode.target, report.equipment.part);
+                const dx = report.diagnosis;
+                assert.equal(dx.observation.id, report.semantics.refs.event);
+                assert.equal(dx.observation.point, report.semantics.refs.point);
+                const evidence = dx.evidence.find(e => e.findingIndex === mode.findingIndex);
+                assert.equal(evidence.metrics.freq, hz);
+                assert.equal(evidence.text, report.findings[mode.findingIndex].evidence);
+                assert.equal(dx.hypotheses.find(h => h.supportedBy === evidence.id).target, mode.target);
+                assert.equal(report.findings[mode.findingIndex].fault, mode.code);
+                assert.ok(report.impact.unknowns.includes('equipment-failure'));
+                assert.equal(report.semantics.refs.asset, 'urn:factory-blueprints:ref:asset:' + site + ':pump-01');
+                assert.ok(report.semantics.refs.event.endsWith(':' + report.measurement.eventId));
+                assert.equal(report.siteMapping.localCode, code);
+                assert.equal(report.measurement.assetId, 'pump-01');
+                assert.equal(report.measurement.capturedAt, '2026-05-12T08:00:00.000Z');
+                assert.equal(report.bpfoHz, hz);
+                assert.equal(report.aasMapping.installedAt.idShort, site === 'factory-02' ? 'MountedOn' : 'InstalledAt');
+                assert.equal(report.aasMapping.installedAt.semanticId, 'urn:factory-blueprints:equipment:installedAt');
+                assert.equal(report.aasMapping.bpfoOrder.unit, '1');
+                assert.ok(report.findings.some(f => f.fault === 'outer-race'));
+                assert.equal(report.impact.status, 'review');
+                assert.equal(report.impact.evidence.siteId, site);
+                assert.equal(report.impact.evidence.eventId, report.measurement.eventId);
+                assert.equal(report.impact.candidateRuns[0].lotId, lot);
+                assert.equal(report.impact.evidence.available, stock);
+                assert.equal(report.impact.evidence.lastCompleted, service);
+                assert.equal(report.production.match.lotId, lot);
+                const context = report.productionTrace;
+                assert.equal(context.observation, report.semantics.refs.event);
+                assert.equal(context.matchedRun.usesAsset, report.semantics.refs.asset);
+                assert.ok(context.matchedRun.lot.endsWith(':' + site + ':' + report.measurement.lineId + ':' + lot));
+                assert.equal(context.component.id, report.equipment.part);
+                assert.equal(context.item.specification, context.component.specification);
+                assert.equal(context.balance.available, stock);
+                assert.equal(context.balance.item, context.item.id);
+                assert.equal(report.inventory.available, stock);
+                assert.equal(report.lastService.workOrder, service);
+            }
+        }
+    });
+
     await t.test('baseline has no outer-race finding', async () => {
         const report = await run('baseline');
+        assert.equal(report.impact.status, 'no-finding');
+        assert.equal(report.failureModes.length, 0);
+        assert.equal(report.diagnosis.status, 'no-finding');
+        assert.equal(report.diagnosis.hypotheses.length, 0);
+        assert.equal(report.impact.candidateRuns.length, 0);
         assert.equal(report.inputSource, 'inject');
         assert.equal(report.assetId, 'pump-01');
         assert.deepEqual(report.findings, []);
@@ -100,6 +170,21 @@ test('pump handover', { timeout: 12000 }, async t => {
         });
         const [{ payload }] = await pending;
         assert.equal(payload.measurement.componentId, 'Fit02');
+        const trace = payload.maintenanceTrace;
+        const action = trace.actions.find(a => a.fulfills.endsWith(':WO-104'));
+        assert.equal(action.installedPart, payload.equipment.part);
+        assert.equal(payload.productionTrace.component.installedBy, action.id);
+        assert.equal(payload.productionTrace.matchedRun, null);
+        assert.ok(payload.productionTrace.item.id.endsWith(':factory-01:BRG-B'));
+        assert.equal(payload.productionTrace.balance.available, 3);
+        assert.ok(action.removedPart.endsWith(':BR-001'));
+        assert.equal(trace.reviews[0].target, action.removedPart);
+        assert.equal(trace.reviews[0].id, action.records);
+        assert.equal(payload.diagnosis.hypotheses[0].status, 'suspected');
+        assert.notEqual(trace.reviews[0].reviews, payload.diagnosis.hypotheses[0].id);
+        assert.ok(payload.equipment.part.endsWith(':BR-004'));
+        assert.equal(payload.diagnosis.hypotheses[0].target, payload.equipment.part);
+        assert.equal(payload.failureModes.find(m => m.code === 'outer-race').target, payload.equipment.part);
         assert.equal(payload.bearing.model, 'BearingB');
         assert.equal(payload.bpfoHz, 100);
         assert.equal(payload.inventory.itemId, 'BRG-B');
@@ -126,9 +211,14 @@ test('pump handover', { timeout: 12000 }, async t => {
             for (const report of [baseline, impacts, sensor]) {
                 assert.equal(report.measurement.measurementPointId, point);
                 assert.equal(report.measurement.componentId, 'Fit' + side);
+                assert.ok(report.equipment.position.endsWith(':' + side));
+                assert.equal(report.equipment.specification, report.bearing.specificationId);
                 assert.equal(report.bearing.model, model);
                 assert.equal(report.rpm, 1500);
                 assert.equal(report.bpfoHz, hz);
+                assert.equal(report.aasMapping.positionCode.semanticId, 'urn:factory-blueprints:equipment:positionCode');
+                assert.equal(report.aasMapping.installedAt.semanticId, 'urn:factory-blueprints:equipment:installedAt');
+                assert.equal(report.aasMapping.bpfoOrder.unit, '1');
                 assert.deepEqual(Array.from(report.maintenance.completed, o => o.workOrder), [order]);
                 assert.equal(report.lastService.workOrder, order);
                 assert.equal(report.inventory.itemId, side === 'DE' ? 'BRG-A' : 'BRG-B');
@@ -153,6 +243,12 @@ test('pump handover', { timeout: 12000 }, async t => {
         });
         const [{ payload }] = await pending;
         assert.equal(payload.inputSource, 'mqtt');
+        assert.equal(payload.analyzerResult.event, payload.semantics.refs.event);
+        assert.equal(payload.analyzerResult.point, payload.semantics.refs.point);
+        assert.equal(payload.analyzerResult.metrics['BPFO.freq'].value, 72);
+        assert.equal(payload.analyzerResult.metrics['BPFO.freq'].unit, 'Hz');
+        assert.equal(payload.diagnosis.observation.id, payload.semantics.refs.event);
+        assert.equal(payload.diagnosis.evidence.find(e => e.indicator === 'BPFO').metrics.freq, 72);
         assert.equal(payload.simulated, true);
         assert.equal(payload.bpfoHz, 72);
         assert.equal(payload.inventory.itemId, 'BRG-A');
@@ -175,6 +271,9 @@ test('pump handover', { timeout: 12000 }, async t => {
                 });
                 const [{ payload }] = await pending;
                 assert.equal(payload.inventory.status, 'unavailable');
+                assert.equal(payload.impact.status, status === 'ambiguous' ? 'ambiguous' : 'unresolved');
+                assert.equal(payload.impact.candidateRuns.length, status === 'ambiguous' ? 2 : 0);
+                assert.ok(payload.impact.unknowns.includes('mes.' + status));
                 assert.equal(payload.production.status, status);
                 assert.equal(payload.production.match, null);
                 assert.equal(payload.lastService.workOrder, 'WO-102');

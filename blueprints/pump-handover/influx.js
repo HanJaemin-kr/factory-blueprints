@@ -70,7 +70,7 @@ if (require.main === module) {
             'BLUEPRINT_INFLUX_PASSWORD=' + secret(), ''
         ].join('\n'), { flag: 'wx', mode: 0o600 });
     } else {
-        createStore().recent(require('./site.json').siteId, process.argv[2] || 'pump-01')
+        createStore().recent(process.argv[3] || require('./site.json').siteId, process.argv[2] || 'pump-01')
             .then(rows => console.log(JSON.stringify(rows, null, 2)))
             .catch(error => { console.error(error.message); process.exitCode = 1; });
     }

@@ -1,0 +1,135 @@
+{
+  "version": "1.0",
+  "namespace": "urn:factory-blueprints:ref:",
+  "identities": {
+    "site": {
+      "ko": "사업장",
+      "en": "Site",
+      "key": [
+        "siteId"
+      ]
+    },
+    "line": {
+      "ko": "생산 라인",
+      "en": "Line",
+      "key": [
+        "siteId",
+        "lineId"
+      ]
+    },
+    "asset": {
+      "ko": "설비",
+      "en": "Asset",
+      "key": [
+        "siteId",
+        "assetId"
+      ]
+    },
+    "installation": {
+      "ko": "부품 장착 기록",
+      "en": "Component installation",
+      "key": [
+        "siteId",
+        "assetId",
+        "componentId"
+      ]
+    },
+    "point": {
+      "ko": "측정 위치",
+      "en": "Measurement point",
+      "key": [
+        "siteId",
+        "assetId",
+        "measurementPointId"
+      ]
+    },
+    "event": {
+      "ko": "측정 이벤트",
+      "en": "Measurement event",
+      "key": [
+        "siteId",
+        "idOrigin",
+        "eventId"
+      ]
+    }
+  },
+  "times": {
+    "capturedAt": {
+      "ko": "측정 시각",
+      "en": "Capture time",
+      "role": "observation"
+    },
+    "receivedAt": {
+      "ko": "수신 시각",
+      "en": "Receipt time",
+      "role": "ingestion"
+    },
+    "start": {
+      "ko": "유효 시작 시각",
+      "en": "Effective start",
+      "role": "inclusive"
+    },
+    "end": {
+      "ko": "유효 종료 시각",
+      "en": "Effective end",
+      "role": "exclusive"
+    },
+    "completedAt": {
+      "ko": "작업 완료 시각",
+      "en": "Completion time",
+      "role": "effective-at-or-before-capture"
+    }
+  },
+  "quantities": {
+    "measurement.rpm": {
+      "ko": "축 회전 속도",
+      "en": "Shaft speed",
+      "unit": "rpm"
+    },
+    "measurement.sampleRateHz": {
+      "ko": "표본 추출 주파수",
+      "en": "Sampling frequency",
+      "unit": "Hz"
+    },
+    "measurement.sampleCount": {
+      "ko": "표본 수",
+      "en": "Sample count",
+      "unit": "sample"
+    },
+    "measurement.accelerationUnit": {
+      "ko": "진동 가속도",
+      "en": "Vibration acceleration",
+      "unit": "g"
+    },
+    "bearing.bpfo": {
+      "ko": "베어링 외륜 주파수 차수",
+      "en": "Outer-race frequency order",
+      "unit": "1"
+    },
+    "bpfoHz": {
+      "ko": "예상 외륜 주파수",
+      "en": "Expected outer-race frequency",
+      "unit": "Hz"
+    },
+    "bpfoRatio": {
+      "ko": "배경 대비 진폭비",
+      "en": "Amplitude to background ratio",
+      "unit": "1"
+    },
+    "inventory.onHand": {
+      "ko": "보유 수량",
+      "en": "On-hand quantity",
+      "unit": "EA"
+    },
+    "inventory.reserved": {
+      "ko": "예약 수량",
+      "en": "Reserved quantity",
+      "unit": "EA"
+    },
+    "inventory.available": {
+      "ko": "가용 수량",
+      "en": "Available quantity",
+      "unit": "EA"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+@prefix fm: <urn:factory-blueprints:failure:> .
+@prefix eq: <urn:factory-blueprints:equipment:> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:factory-blueprints:failure> a owl:Ontology ;
+    owl:imports <urn:factory-blueprints:equipment> ;
+    owl:versionInfo "1.0" ;
+    rdfs:label "Failure modes"@en, "고장 유형"@ko .
+
+fm:FailureMode a owl:Class ; rdfs:label "Failure mode"@en, "고장 유형"@ko .
+fm:BearingMode a owl:Class ; rdfs:subClassOf fm:FailureMode ;
+    owl:disjointWith fm:RotatingEquipmentMode ;
+    rdfs:label "Bearing failure mode"@en, "베어링 고장 유형"@ko .
+fm:RotatingEquipmentMode a owl:Class ; rdfs:subClassOf fm:FailureMode ;
+    rdfs:label "Rotating equipment failure mode"@en, "회전 설비 고장 유형"@ko .
+
+fm:findingCode a owl:DatatypeProperty ;
+    rdfs:domain fm:FailureMode ; rdfs:range xsd:string ;
+    rdfs:label "Analyzer finding code"@en, "분석기 소견 코드"@ko .
+
+# The application checks these class IRIs against the equipment ontology.
+fm:appliesTo a owl:AnnotationProperty ;
+    rdfs:label "Applicable equipment or component class"@en, "적용 설비 또는 부품 클래스"@ko .
+
+fm:OuterRace a fm:BearingMode ;
+    rdfs:label "Outer race fault"@en, "외륜 결함"@ko ;
+    fm:findingCode "outer-race" ; fm:appliesTo eq:Bearing .
+
+fm:InnerRace a fm:BearingMode ;
+    rdfs:label "Inner race fault"@en, "내륜 결함"@ko ;
+    fm:findingCode "inner-race" ; fm:appliesTo eq:Bearing .
+
+fm:RollingElement a fm:BearingMode ;
+    rdfs:label "Rolling element fault"@en, "전동체 결함"@ko ;
+    fm:findingCode "ball" ; fm:appliesTo eq:Bearing .
+
+fm:Cage a fm:BearingMode ;
+    rdfs:label "Cage fault"@en, "케이지 결함"@ko ;
+    fm:findingCode "cage" ; fm:appliesTo eq:Bearing .
+
+fm:Unbalance a fm:RotatingEquipmentMode ;
+    rdfs:label "Rotor unbalance"@en, "회전체 불평형"@ko ;
+    fm:findingCode "unbalance" ; fm:appliesTo eq:Pump, eq:Motor .
+
+fm:Misalignment a fm:RotatingEquipmentMode ;
+    rdfs:label "Shaft misalignment"@en, "축 정렬 불량"@ko ;
+    fm:findingCode "misalignment" ; fm:appliesTo eq:Pump, eq:Motor .

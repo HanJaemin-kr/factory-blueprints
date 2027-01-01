@@ -1,0 +1,39 @@
+{
+  "InstallationHistory": {
+    "semanticId": "urn:factory-blueprints:equipment:InstallationHistory",
+    "modelType": "Submodel"
+  },
+  "Installation": {
+    "semanticId": "urn:factory-blueprints:equipment:Installation",
+    "modelType": "SubmodelElementCollection"
+  },
+  "installedAt": {
+    "semanticId": "urn:factory-blueprints:equipment:installedAt",
+    "modelType": "Property",
+    "valueType": "xs:dateTime"
+  },
+  "removedAt": {
+    "semanticId": "urn:factory-blueprints:equipment:removedAt",
+    "modelType": "Property",
+    "valueType": "xs:dateTime"
+  },
+  "positionCode": {
+    "semanticId": "urn:factory-blueprints:equipment:positionCode",
+    "modelType": "Property",
+    "valueType": "xs:string"
+  },
+  "installedSpecification": {
+    "semanticId": "urn:factory-blueprints:equipment:installedSpecification",
+    "modelType": "ReferenceElement"
+  },
+  "Specification": {
+    "semanticId": "urn:factory-blueprints:equipment:Specification",
+    "modelType": "Submodel"
+  },
+  "bpfoOrder": {
+    "semanticId": "urn:factory-blueprints:equipment:bpfoOrder",
+    "modelType": "Property",
+    "valueType": "xs:double",
+    "unit": "1"
+  }
+}

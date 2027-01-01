@@ -1,0 +1,59 @@
+@prefix eq: <urn:factory-blueprints:equipment:> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<urn:factory-blueprints:equipment> a owl:Ontology ;
+    owl:versionInfo "1.0" ;
+    rdfs:label "Equipment and installation history"@en, "장비와 부품 장착 이력"@ko .
+
+eq:Site a owl:Class ; rdfs:label "Site"@en, "사업장"@ko .
+eq:Asset a owl:Class ; rdfs:label "Asset"@en, "설비"@ko .
+eq:Pump a owl:Class ; rdfs:subClassOf eq:Asset ; rdfs:label "Pump"@en, "펌프"@ko .
+eq:Motor a owl:Class ; rdfs:subClassOf eq:Asset ; rdfs:label "Motor"@en, "모터"@ko .
+eq:Position a owl:Class ; rdfs:label "Mounting position"@en, "장착 위치"@ko .
+eq:MeasurementPoint a owl:Class ; rdfs:label "Measurement point"@en, "측정 위치"@ko .
+eq:Installation a owl:Class ; rdfs:label "Installation"@en, "장착 기록"@ko .
+eq:Component a owl:Class ; rdfs:label "Component"@en, "실물 부품"@ko .
+eq:Bearing a owl:Class ; rdfs:subClassOf eq:Component ; rdfs:label "Bearing"@en, "베어링"@ko .
+eq:Specification a owl:Class ; rdfs:label "Component specification"@en, "부품 사양"@ko .
+
+[] a owl:AllDisjointClasses ;
+    owl:members (eq:Site eq:Asset eq:Position eq:MeasurementPoint eq:Installation eq:Component eq:Specification) .
+
+eq:atSite a owl:ObjectProperty ;
+    rdfs:domain eq:Asset ; rdfs:range eq:Site ;
+    rdfs:label "at site"@en, "소속 사업장"@ko .
+eq:positionOf a owl:ObjectProperty ;
+    rdfs:domain eq:Position ; rdfs:range eq:Asset ;
+    rdfs:label "position of"@en, "장착 위치의 설비"@ko .
+eq:observes a owl:ObjectProperty ;
+    rdfs:domain eq:MeasurementPoint ; rdfs:range eq:Position ;
+    rdfs:label "observes position"@en, "관측 위치"@ko .
+eq:atPosition a owl:ObjectProperty ;
+    rdfs:domain eq:Installation ; rdfs:range eq:Position ;
+    rdfs:label "installed at position"@en, "장착된 위치"@ko .
+eq:component a owl:ObjectProperty ;
+    rdfs:domain eq:Installation ; rdfs:range eq:Component ;
+    rdfs:label "installed component"@en, "장착한 부품"@ko .
+eq:hasSpecification a owl:ObjectProperty ;
+    rdfs:domain eq:Component ; rdfs:range eq:Specification ;
+    rdfs:label "has specification"@en, "적용 사양"@ko .
+eq:installedAt a owl:DatatypeProperty ;
+    rdfs:domain eq:Installation ; rdfs:range xsd:dateTime ;
+    rdfs:label "installed at"@en, "장착 시각"@ko .
+eq:removedAt a owl:DatatypeProperty ;
+    rdfs:domain eq:Installation ; rdfs:range xsd:dateTime ;
+    rdfs:label "removed at"@en, "탈거 시각"@ko .
+
+eq:InstallationHistory a owl:Class ;
+    rdfs:label "Installation history"@en, "장착 이력"@ko .
+eq:positionCode a owl:DatatypeProperty ;
+    rdfs:domain eq:Installation ; rdfs:range xsd:string ;
+    rdfs:label "Position code"@en, "장착 위치 코드"@ko .
+eq:installedSpecification a owl:ObjectProperty ;
+    rdfs:domain eq:Installation ; rdfs:range eq:Specification ;
+    rdfs:label "Specification at installation"@en, "장착 시 적용 사양"@ko .
+eq:bpfoOrder a owl:DatatypeProperty ;
+    rdfs:domain eq:Specification ; rdfs:range xsd:double ;
+    rdfs:label "Outer-race frequency order"@en, "베어링 외륜 주파수 차수"@ko .

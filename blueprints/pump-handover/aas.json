@@ -59,6 +59,26 @@
           ]
         }
       ]
+    },
+    {
+      "modelType": "AssetAdministrationShell",
+      "id": "urn:factory-blueprints:shell:factory-02-pump-01",
+      "idShort": "WestPump01",
+      "assetInformation": {
+        "assetKind": "Instance",
+        "globalAssetId": "urn:factory-blueprints:asset:factory-02-pump-01"
+      },
+      "submodels": [
+        {
+          "type": "ModelReference",
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "urn:factory-blueprints:installations:factory-02-pump-01"
+            }
+          ]
+        }
+      ]
     }
   ],
   "submodels": [
@@ -75,13 +95,31 @@
               "modelType": "Property",
               "idShort": "InstalledAt",
               "valueType": "xs:dateTime",
-              "value": "2026-04-02T10:00:00Z"
+              "value": "2026-04-02T10:00:00Z",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:factory-blueprints:equipment:installedAt"
+                  }
+                ]
+              }
             },
             {
               "modelType": "Property",
               "idShort": "RemovedAt",
               "valueType": "xs:dateTime",
-              "value": "2026-05-13T09:00:00Z"
+              "value": "2026-05-13T09:00:00Z",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:factory-blueprints:equipment:removedAt"
+                  }
+                ]
+              }
             },
             {
               "modelType": "ReferenceElement",
@@ -94,9 +132,27 @@
                     "value": "urn:factory-blueprints:bearing:A"
                   }
                 ]
+              },
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:factory-blueprints:equipment:installedSpecification"
+                  }
+                ]
               }
             }
-          ]
+          ],
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:factory-blueprints:equipment:Installation"
+              }
+            ]
+          }
         },
         {
           "modelType": "SubmodelElementCollection",
@@ -106,7 +162,16 @@
               "modelType": "Property",
               "idShort": "InstalledAt",
               "valueType": "xs:dateTime",
-              "value": "2026-05-13T09:00:00Z"
+              "value": "2026-05-13T09:00:00Z",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:factory-blueprints:equipment:installedAt"
+                  }
+                ]
+              }
             },
             {
               "modelType": "ReferenceElement",
@@ -119,11 +184,38 @@
                     "value": "urn:factory-blueprints:bearing:B"
                   }
                 ]
+              },
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:factory-blueprints:equipment:installedSpecification"
+                  }
+                ]
               }
             }
-          ]
+          ],
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:factory-blueprints:equipment:Installation"
+              }
+            ]
+          }
         }
-      ]
+      ],
+      "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "urn:factory-blueprints:equipment:InstallationHistory"
+          }
+        ]
+      }
     },
     {
       "modelType": "Submodel",
@@ -138,7 +230,16 @@
               "modelType": "Property",
               "idShort": "InstalledAt",
               "valueType": "xs:dateTime",
-              "value": "2026-04-01T00:00:00Z"
+              "value": "2026-04-01T00:00:00Z",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:factory-blueprints:equipment:installedAt"
+                  }
+                ]
+              }
             },
             {
               "modelType": "ReferenceElement",
@@ -151,11 +252,38 @@
                     "value": "urn:factory-blueprints:bearing:A"
                   }
                 ]
+              },
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:factory-blueprints:equipment:installedSpecification"
+                  }
+                ]
               }
             }
-          ]
+          ],
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:factory-blueprints:equipment:Installation"
+              }
+            ]
+          }
         }
-      ]
+      ],
+      "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "urn:factory-blueprints:equipment:InstallationHistory"
+          }
+        ]
+      }
     },
     {
       "modelType": "Submodel",
@@ -166,9 +294,27 @@
           "modelType": "Property",
           "idShort": "BpfoOrder",
           "valueType": "xs:double",
-          "value": "3.6"
+          "value": "3.6",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:factory-blueprints:equipment:bpfoOrder"
+              }
+            ]
+          }
         }
-      ]
+      ],
+      "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "urn:factory-blueprints:equipment:Specification"
+          }
+        ]
+      }
     },
     {
       "modelType": "Submodel",
@@ -179,9 +325,27 @@
           "modelType": "Property",
           "idShort": "BpfoOrder",
           "valueType": "xs:double",
-          "value": "4.0"
+          "value": "4.0",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:factory-blueprints:equipment:bpfoOrder"
+              }
+            ]
+          }
         }
-      ]
+      ],
+      "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "urn:factory-blueprints:equipment:Specification"
+          }
+        ]
+      }
     },
     {
       "modelType": "Submodel",
@@ -196,13 +360,31 @@
               "modelType": "Property",
               "idShort": "Position",
               "valueType": "xs:string",
-              "value": "DE"
+              "value": "DE",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:factory-blueprints:equipment:positionCode"
+                  }
+                ]
+              }
             },
             {
               "modelType": "Property",
               "idShort": "InstalledAt",
               "valueType": "xs:dateTime",
-              "value": "2026-04-01T00:00:00Z"
+              "value": "2026-04-01T00:00:00Z",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:factory-blueprints:equipment:installedAt"
+                  }
+                ]
+              }
             },
             {
               "modelType": "ReferenceElement",
@@ -215,9 +397,27 @@
                     "value": "urn:factory-blueprints:bearing:A"
                   }
                 ]
+              },
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:factory-blueprints:equipment:installedSpecification"
+                  }
+                ]
               }
             }
-          ]
+          ],
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:factory-blueprints:equipment:Installation"
+              }
+            ]
+          }
         },
         {
           "modelType": "SubmodelElementCollection",
@@ -227,13 +427,31 @@
               "modelType": "Property",
               "idShort": "Position",
               "valueType": "xs:string",
-              "value": "NDE"
+              "value": "NDE",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:factory-blueprints:equipment:positionCode"
+                  }
+                ]
+              }
             },
             {
               "modelType": "Property",
               "idShort": "InstalledAt",
               "valueType": "xs:dateTime",
-              "value": "2026-04-01T00:00:00Z"
+              "value": "2026-04-01T00:00:00Z",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:factory-blueprints:equipment:installedAt"
+                  }
+                ]
+              }
             },
             {
               "modelType": "ReferenceElement",
@@ -246,11 +464,106 @@
                     "value": "urn:factory-blueprints:bearing:B"
                   }
                 ]
+              },
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:factory-blueprints:equipment:installedSpecification"
+                  }
+                ]
               }
             }
-          ]
+          ],
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:factory-blueprints:equipment:Installation"
+              }
+            ]
+          }
         }
-      ]
+      ],
+      "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "urn:factory-blueprints:equipment:InstallationHistory"
+          }
+        ]
+      }
+    },
+    {
+      "modelType": "Submodel",
+      "id": "urn:factory-blueprints:installations:factory-02-pump-01",
+      "idShort": "FittingHistory",
+      "submodelElements": [
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "Fit01",
+          "value": [
+            {
+              "modelType": "Property",
+              "idShort": "MountedOn",
+              "valueType": "xs:dateTime",
+              "value": "2026-04-01T00:00:00Z",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:factory-blueprints:equipment:installedAt"
+                  }
+                ]
+              }
+            },
+            {
+              "modelType": "ReferenceElement",
+              "idShort": "BearingSpec",
+              "value": {
+                "type": "ModelReference",
+                "keys": [
+                  {
+                    "type": "Submodel",
+                    "value": "urn:factory-blueprints:bearing:B"
+                  }
+                ]
+              },
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:factory-blueprints:equipment:installedSpecification"
+                  }
+                ]
+              }
+            }
+          ],
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:factory-blueprints:equipment:Installation"
+              }
+            ]
+          }
+        }
+      ],
+      "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "urn:factory-blueprints:equipment:InstallationHistory"
+          }
+        ]
+      }
     }
   ]
 }

@@ -1,7 +1,7 @@
 'use strict';
 
 // One MQTT publication carries one second of evenly spaced, single-axis samples.
-function decodeFrame(topic, text, retained, prefix = 'plant/line-1') {
+function decodeFrame(topic, text, retained, prefix = 'plant/line-1', siteId = 'factory-01') {
     if (retained) throw new Error('Retained vibration frame');
     const parts = topic.split('/');
     const localId = parts.at(-2);
@@ -9,6 +9,7 @@ function decodeFrame(topic, text, retained, prefix = 'plant/line-1') {
         !/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/.test(localId)) throw new Error('Invalid vibration topic');
     const frame = JSON.parse(text);
     if (frame?.assetId !== localId) throw new Error('Asset ID does not match MQTT topic');
+    if (frame.siteId !== undefined && frame.siteId !== siteId) throw new Error('Site ID does not match MQTT topic');
     const { schemaVersion, eventId, supersedesEventId } = frame;
     const validId = value => typeof value === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/.test(value);
     const legacy = schemaVersion === undefined && eventId === undefined && supersedesEventId === undefined;

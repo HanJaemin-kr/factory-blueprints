@@ -1,0 +1,34 @@
+@prefix dx: <urn:factory-blueprints:diagnosis:> .
+@prefix fm: <urn:factory-blueprints:failure:> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+dx:ontology a owl:Ontology .
+
+dx:Observation a owl:Class ; rdfs:label "Observation"@en, "관측"@ko .
+dx:Analysis a owl:Class ; rdfs:label "Analysis"@en, "분석"@ko .
+dx:Method a owl:Class ; rdfs:label "Method"@en, "분석법"@ko .
+dx:Rule a owl:Class ; rdfs:label "Rule"@en, "규칙"@ko .
+dx:Evidence a owl:Class ; rdfs:label "Evidence"@en, "근거"@ko .
+dx:Hypothesis a owl:Class ; rdfs:label "Hypothesis"@en, "가설"@ko .
+dx:analyzes a owl:ObjectProperty ; rdfs:domain dx:Analysis ; rdfs:range dx:Observation .
+dx:usesMethod a owl:ObjectProperty ; rdfs:domain dx:Rule ; rdfs:range dx:Method .
+dx:suggestsMode a owl:ObjectProperty ; rdfs:domain dx:Rule ; rdfs:range fm:FailureMode .
+dx:generatedBy a owl:ObjectProperty ; rdfs:domain dx:Evidence ; rdfs:range dx:Analysis .
+dx:appliesRule a owl:ObjectProperty ; rdfs:domain dx:Evidence ; rdfs:range dx:Rule .
+dx:supportedBy a owl:ObjectProperty ; rdfs:domain dx:Hypothesis ; rdfs:range dx:Evidence .
+dx:mode a owl:ObjectProperty ; rdfs:domain dx:Hypothesis ; rdfs:range fm:FailureMode .
+dx:target a owl:ObjectProperty ; rdfs:domain dx:Hypothesis ; rdfs:range owl:Thing .
+
+dx:indicator a owl:DatatypeProperty ; rdfs:domain dx:Rule .
+dx:confidence a owl:DatatypeProperty ; rdfs:domain dx:Hypothesis .
+
+dx:EnvelopeHarmonics a dx:Method ; rdfs:label "Envelope harmonics"@en, "포락선 고조파 분석"@ko .
+dx:ShaftHarmonics a dx:Method ; rdfs:label "Shaft velocity harmonics"@en, "회전축 속도 고조파 분석"@ko .
+
+dx:OuterRaceRule a dx:Rule ; dx:usesMethod dx:EnvelopeHarmonics ; dx:indicator "BPFO" ; dx:suggestsMode fm:OuterRace .
+dx:InnerRaceRule a dx:Rule ; dx:usesMethod dx:EnvelopeHarmonics ; dx:indicator "BPFI" ; dx:suggestsMode fm:InnerRace .
+dx:RollingElementRule a dx:Rule ; dx:usesMethod dx:EnvelopeHarmonics ; dx:indicator "BSF" ; dx:suggestsMode fm:RollingElement .
+dx:CageRule a dx:Rule ; dx:usesMethod dx:EnvelopeHarmonics ; dx:indicator "FTF" ; dx:suggestsMode fm:Cage .
+dx:UnbalanceRule a dx:Rule ; dx:usesMethod dx:ShaftHarmonics ; dx:indicator "1X" ; dx:suggestsMode fm:Unbalance .
+dx:MisalignmentRule a dx:Rule ; dx:usesMethod dx:ShaftHarmonics ; dx:indicator "2X" ; dx:suggestsMode fm:Misalignment .

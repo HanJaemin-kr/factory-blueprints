@@ -18,7 +18,17 @@
     "test:grafana": "node --env-file=.env.grafana --test test/grafana.test.js",
     "mes:lookup": "node blueprints/pump-handover/mes.js",
     "erp:lookup": "node blueprints/pump-handover/erp.js",
-    "cmms:lookup": "node blueprints/pump-handover/cmms.js"
+    "cmms:lookup": "node blueprints/pump-handover/cmms.js",
+    "sites:compare": "node blueprints/pump-handover/compare-sites.js",
+    "production:demo": "node blueprints/pump-handover/compare-sites.js --production",
+    "maintenance:demo": "node blueprints/pump-handover/compare-sites.js --maintenance",
+    "diagnosis:demo": "node blueprints/pump-handover/compare-sites.js --diagnosis",
+    "impact:demo": "node blueprints/pump-handover/compare-sites.js --impact",
+    "analyzer:demo": "node contracts/analyzer/demo.js",
+    "aas:check": "node knowledge/aas",
+    "knowledge:check": "node knowledge/check.js",
+    "equipment:lookup": "node knowledge/equipment",
+    "failure:lookup": "node knowledge/failure"
   },
   "dependencies": {
     "@influxdata/influxdb-client": "1.35.0",
@@ -26,8 +36,11 @@
     "node-red-contrib-vibration": "0.4.0"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
     "ajv": "8.20.0",
     "mqtt": "5.15.2",
-    "node-red-node-test-helper": "0.3.4"
+    "n3": "2.13.12",
+    "node-red-node-test-helper": "0.3.4",
+    "rdf-validate-shacl": "0.7.0"
   }
 }

@@ -1,0 +1,68 @@
+@prefix eq: <urn:factory-blueprints:equipment:> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix site: <urn:factory-blueprints:ref:site:> .
+@prefix asset: <urn:factory-blueprints:ref:asset:> .
+@prefix point: <urn:factory-blueprints:ref:point:> .
+@prefix position: <urn:factory-blueprints:ref:position:> .
+@prefix installation: <urn:factory-blueprints:ref:installation:> .
+@prefix part: <urn:factory-blueprints:ref:part:> .
+
+@prefix spec: <urn:factory-blueprints:bearing:> .
+
+spec:A a eq:Specification .
+spec:B a eq:Specification .
+
+# Synthetic part IDs distinguish physical instances. They are not manufacturer serial numbers.
+
+site:factory-01 a eq:Site .
+
+asset:factory-01:pump-01 a eq:Pump ; eq:atSite site:factory-01 .
+position:factory-01:pump-01:shaft a eq:Position ; eq:positionOf asset:factory-01:pump-01 .
+point:factory-01:pump-01:pump-bearing-radial a eq:MeasurementPoint ; eq:observes position:factory-01:pump-01:shaft .
+
+part:factory-01:BR-001 a eq:Bearing ; eq:hasSpecification spec:A .
+installation:factory-01:pump-01:Fit01 a eq:Installation ;
+    eq:atPosition position:factory-01:pump-01:shaft ; eq:component part:factory-01:BR-001 ;
+    eq:installedAt "2026-04-02T10:00:00Z"^^xsd:dateTime ;
+    eq:removedAt "2026-05-13T09:00:00Z"^^xsd:dateTime .
+
+part:factory-01:BR-004 a eq:Bearing ; eq:hasSpecification spec:B .
+installation:factory-01:pump-01:Fit02 a eq:Installation ;
+    eq:atPosition position:factory-01:pump-01:shaft ; eq:component part:factory-01:BR-004 ;
+    eq:installedAt "2026-05-13T09:00:00Z"^^xsd:dateTime .
+
+asset:factory-01:pump-02 a eq:Pump ; eq:atSite site:factory-01 .
+position:factory-01:pump-02:shaft a eq:Position ; eq:positionOf asset:factory-01:pump-02 .
+point:factory-01:pump-02:pump-bearing-radial a eq:MeasurementPoint ; eq:observes position:factory-01:pump-02:shaft .
+
+part:factory-01:BR-002 a eq:Bearing ; eq:hasSpecification spec:A .
+installation:factory-01:pump-02:Fit01 a eq:Installation ;
+    eq:atPosition position:factory-01:pump-02:shaft ; eq:component part:factory-01:BR-002 ;
+    eq:installedAt "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+asset:factory-01:motor-01 a eq:Motor ; eq:atSite site:factory-01 .
+position:factory-01:motor-01:DE a eq:Position ; eq:positionOf asset:factory-01:motor-01 .
+point:factory-01:motor-01:motor-de-radial a eq:MeasurementPoint ; eq:observes position:factory-01:motor-01:DE .
+
+part:factory-01:BR-003 a eq:Bearing ; eq:hasSpecification spec:A .
+installation:factory-01:motor-01:FitDE a eq:Installation ;
+    eq:atPosition position:factory-01:motor-01:DE ; eq:component part:factory-01:BR-003 ;
+    eq:installedAt "2026-04-01T00:00:00Z"^^xsd:dateTime .
+position:factory-01:motor-01:NDE a eq:Position ; eq:positionOf asset:factory-01:motor-01 .
+point:factory-01:motor-01:motor-nde-radial a eq:MeasurementPoint ; eq:observes position:factory-01:motor-01:NDE .
+
+part:factory-01:BR-005 a eq:Bearing ; eq:hasSpecification spec:B .
+installation:factory-01:motor-01:FitNDE a eq:Installation ;
+    eq:atPosition position:factory-01:motor-01:NDE ; eq:component part:factory-01:BR-005 ;
+    eq:installedAt "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+site:factory-02 a eq:Site .
+
+asset:factory-02:pump-01 a eq:Pump ; eq:atSite site:factory-02 .
+position:factory-02:pump-01:shaft a eq:Position ; eq:positionOf asset:factory-02:pump-01 .
+point:factory-02:pump-01:pump-bearing-radial a eq:MeasurementPoint ; eq:observes position:factory-02:pump-01:shaft .
+
+part:factory-02:BR-001 a eq:Bearing ; eq:hasSpecification spec:B .
+installation:factory-02:pump-01:Fit01 a eq:Installation ;
+    eq:atPosition position:factory-02:pump-01:shaft ; eq:component part:factory-02:BR-001 ;
+    eq:installedAt "2026-04-01T00:00:00Z"^^xsd:dateTime .

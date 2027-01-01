@@ -13,5 +13,14 @@
       "motor-de-radial": "DE",
       "motor-nde-radial": "NDE"
     }
+  },
+  "offset": "+09:00",
+  "codes": {
+    "P-101": "pump-01"
+  },
+  "aasIds": {
+    "pump-01": "pump-01",
+    "pump-02": "pump-02",
+    "motor-01": "motor-01"
   }
 }

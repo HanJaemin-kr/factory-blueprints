@@ -61,7 +61,10 @@ function inventoryAt(erp, measurement, specificationId) {
         reserved += row.quantity;
         if (!quantity(reserved)) return unknown('invalid');
     }
-    const evidence = { ...result, reservationIds: [...ids], onHand, reserved };
+    const evidence = {
+        ...result, reservationIds: [...ids], onHand, reserved,
+        reservations: reservations.map(({ reservationId, quantity }) => ({ reservationId, quantity }))
+    };
     if (reserved > onHand) return { ...evidence, status: 'over-reserved' };
     const available = onHand - reserved;
     return { ...evidence, available, status: available ? 'available' : 'unavailable' };

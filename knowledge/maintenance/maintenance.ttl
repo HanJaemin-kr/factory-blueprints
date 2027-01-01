@@ -1,0 +1,29 @@
+@prefix mt: <urn:factory-blueprints:maintenance:> .
+@prefix dx: <urn:factory-blueprints:diagnosis:> .
+@prefix eq: <urn:factory-blueprints:equipment:> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+mt:ontology a owl:Ontology .
+mt:WorkOrder a owl:Class ; rdfs:label "Work order"@en, "작업지시"@ko .
+mt:Action a owl:Class ; rdfs:label "Maintenance action"@en, "정비 조치"@ko .
+mt:ActionType a owl:Class ; rdfs:label "Action type"@en, "조치 유형"@ko .
+mt:Review a owl:Class ; rdfs:label "Inspection review"@en, "점검 기록"@ko .
+mt:Outcome a owl:Class ; rdfs:label "Inspection outcome"@en, "점검 결과"@ko .
+
+mt:code a owl:DatatypeProperty .
+mt:requests a owl:ObjectProperty ; rdfs:domain mt:WorkOrder ; rdfs:range mt:ActionType .
+mt:fulfills a owl:ObjectProperty ; rdfs:domain mt:Action ; rdfs:range mt:WorkOrder .
+mt:records a owl:ObjectProperty ; rdfs:domain mt:Action ; rdfs:range mt:Review .
+mt:reviews a owl:ObjectProperty ; rdfs:domain mt:Review ; rdfs:range dx:Hypothesis .
+mt:outcome a owl:ObjectProperty ; rdfs:domain mt:Review ; rdfs:range mt:Outcome .
+mt:removedPart a owl:ObjectProperty ; rdfs:domain mt:Action ; rdfs:range eq:Component .
+mt:installedPart a owl:ObjectProperty ; rdfs:domain mt:Action ; rdfs:range eq:Component .
+
+mt:Fit a mt:ActionType ; mt:code "fit" ; rdfs:label "Fit"@en, "장착"@ko .
+mt:Inspect a mt:ActionType ; mt:code "inspect" ; rdfs:label "Inspect"@en, "점검"@ko .
+mt:Align a mt:ActionType ; mt:code "align" ; rdfs:label "Align"@en, "정렬"@ko .
+mt:Replace a mt:ActionType ; mt:code "replace" ; rdfs:label "Replace"@en, "교체"@ko .
+mt:Confirmed a mt:Outcome ; mt:code "confirmed" ; rdfs:label "Confirmed"@en, "확인"@ko .
+mt:Refuted a mt:Outcome ; mt:code "refuted" ; rdfs:label "Refuted"@en, "반증"@ko .
+mt:Inconclusive a mt:Outcome ; mt:code "inconclusive" ; rdfs:label "Inconclusive"@en, "판단보류"@ko .
