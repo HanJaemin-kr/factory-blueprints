@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node-red --userDir .runtime --settings ./settings.js",
     "test": "node --test test/*.test.js",
+    "test:sdk": "node --test sdk/test.js",
     "influx:init": "node blueprints/pump-handover/influx.js init",
     "start:influx": "node --env-file=.env.influx node_modules/node-red/red.js --userDir .runtime --settings ./settings.js",
     "influx:read": "node --env-file=.env.influx blueprints/pump-handover/influx.js",

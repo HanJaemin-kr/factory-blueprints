@@ -1,6 +1,6 @@
 # Read-only evidence API · 읽기 전용 근거 조회 API
 
-[한국어](#한국어) · [MCP tools / 조회 도구](../../mcp/evidence/README.md) · [OpenAPI 3.1](openapi.json) · [Service](service.js) · [HTTP tests](../../test/evidence.test.js) · [Graph](../../knowledge/graph/README.md)
+[한국어](#한국어) · [MCP tools / 조회 도구](../../mcp/evidence/README.md) · [OpenAPI 3.1](openapi.json) · [Service](service.js) · [Python & JavaScript SDKs](../../sdk/README.md) · [HTTP tests](../../test/evidence.test.js) · [Graph](../../knowledge/graph/README.md)
 
 From the repository root, install dependencies with `npm ci` and run `npm run evidence:serve`. Open [the local event list](http://127.0.0.1:18082/v1/events) while the process is running. Stop with Ctrl+C. Set `EVIDENCE_PORT` to change the port.
 
