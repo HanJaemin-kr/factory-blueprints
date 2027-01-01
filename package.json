@@ -30,6 +30,8 @@
     "agent:demo": "node agents/manufacturing --demo",
     "handover:draft": "node agents/handover",
     "handover:demo": "node agents/handover --demo",
+    "handover:evaluate": "node agents/handover/evaluate.js",
+    "handover:review": "node agents/handover/review.js",
     "mcp:serve": "node mcp/evidence",
     "mcp:demo": "node mcp/evidence/demo.js",
     "evidence:serve": "node api/evidence",
