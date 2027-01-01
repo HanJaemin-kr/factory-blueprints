@@ -1,0 +1,8 @@
+{
+  "siteId": "factory-01",
+  "lineId": "line-1",
+  "assetId": "pump-01",
+  "specificationId": "urn:factory-blueprints:bearing:A",
+  "mes": { "plant": "P01", "workCenter": "L1", "machine": "P-101" },
+  "erp": { "plant": "1000", "warehouse": "MRO-01", "sku": "BRG-A" }
+}
