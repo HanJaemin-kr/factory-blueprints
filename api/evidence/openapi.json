@@ -1,0 +1,700 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Factory Blueprints Evidence API",
+    "version": "1.0.0",
+    "description": "Read-only access to synthetic events. A production assignment does not establish quality impact."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "Check the loaded sample",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid request, missing event, unsupported method or internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events": {
+      "get": {
+        "operationId": "listEvents",
+        "summary": "List synthetic observations by site and canonical asset ID",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Events"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid request, missing event, unsupported method or internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events/{siteId}/{idOrigin}/{eventId}": {
+      "get": {
+        "operationId": "getEvidence",
+        "summary": "Read capture-time evidence and optional later reviews",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$"
+            }
+          },
+          {
+            "name": "idOrigin",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "publisher",
+                "receiver"
+              ]
+            }
+          },
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$"
+            }
+          },
+          {
+            "name": "reviewAsOf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Zoned ISO timestamp at or after capture. Defaults to capture. Only limits completed inspection records."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evidence"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid request, missing event, unsupported method or internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "const": "ready"
+          },
+          "events": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "status",
+          "events"
+        ],
+        "additionalProperties": false
+      },
+      "Summary": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$"
+          },
+          "assetId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$"
+          },
+          "measurementPointId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$"
+          },
+          "idOrigin": {
+            "type": "string",
+            "enum": [
+              "publisher",
+              "receiver"
+            ]
+          },
+          "eventId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$"
+          },
+          "capturedAt": {
+            "type": "string"
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "event": {
+            "type": "string"
+          },
+          "href": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "siteId",
+          "assetId",
+          "measurementPointId",
+          "idOrigin",
+          "eventId",
+          "capturedAt",
+          "simulated",
+          "event",
+          "href"
+        ],
+        "additionalProperties": false
+      },
+      "Events": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Summary"
+            }
+          }
+        },
+        "required": [
+          "count",
+          "events"
+        ],
+        "additionalProperties": false
+      },
+      "Run": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "order": {
+            "type": "string"
+          },
+          "lot": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "order",
+          "lot"
+        ],
+        "additionalProperties": false
+      },
+      "Production": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "snapshot": {
+            "type": "string"
+          },
+          "match": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Run"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Run"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "snapshot",
+          "match",
+          "candidates"
+        ],
+        "additionalProperties": false
+      },
+      "Stock": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "item": {
+            "type": "string"
+          },
+          "warehouse": {
+            "type": "string"
+          },
+          "snapshot": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "onHand": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reserved": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "available": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "status",
+          "available"
+        ],
+        "additionalProperties": false
+      },
+      "Peer": {
+        "type": "object",
+        "properties": {
+          "asset": {
+            "type": "string"
+          },
+          "part": {
+            "type": "string"
+          },
+          "installation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "asset",
+          "part",
+          "installation"
+        ],
+        "additionalProperties": false
+      },
+      "Review": {
+        "type": "object",
+        "properties": {
+          "review": {
+            "type": "string"
+          },
+          "workOrder": {
+            "type": "string"
+          },
+          "completedAt": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "removedPart": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "installedPart": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "review",
+          "workOrder",
+          "completedAt",
+          "outcome",
+          "note",
+          "removedPart",
+          "installedPart"
+        ],
+        "additionalProperties": false
+      },
+      "Hypothesis": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "const": "suspected"
+          },
+          "target": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "analyzer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "configuredVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "indicator": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Review"
+            }
+          },
+          "rule": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "target",
+          "mode",
+          "evidence",
+          "analyzer",
+          "configuredVersion",
+          "indicator",
+          "text",
+          "reviews",
+          "rule",
+          "method",
+          "confidence"
+        ],
+        "additionalProperties": false
+      },
+      "Order": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "workOrder": {
+            "type": "string"
+          },
+          "requests": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "workOrder",
+          "requests",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "Source": {
+        "type": "object",
+        "properties": {
+          "point": {
+            "type": "string"
+          },
+          "installation": {
+            "type": "string"
+          },
+          "bearingSource": {
+            "type": "string"
+          },
+          "cmmsSnapshot": {
+            "type": "string"
+          },
+          "ordersAtCapture": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Order"
+            }
+          }
+        },
+        "required": [
+          "point",
+          "installation",
+          "bearingSource",
+          "cmmsSnapshot",
+          "ordersAtCapture"
+        ],
+        "additionalProperties": false
+      },
+      "Analysis": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "analyzer": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          "status": {
+            "type": "string"
+          },
+          "metrics": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "unit"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "analyzer",
+          "status",
+          "metrics",
+          "warnings"
+        ],
+        "additionalProperties": false
+      },
+      "Evidence": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string"
+          },
+          "capturedAt": {
+            "type": "string"
+          },
+          "reviewAsOf": {
+            "type": "string"
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "site": {
+            "type": "string"
+          },
+          "asset": {
+            "type": "string"
+          },
+          "part": {
+            "type": "string"
+          },
+          "specification": {
+            "type": "string"
+          },
+          "production": {
+            "$ref": "#/components/schemas/Production"
+          },
+          "peers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Peer"
+            }
+          },
+          "stock": {
+            "$ref": "#/components/schemas/Stock"
+          },
+          "diagnosis": {
+            "type": "string"
+          },
+          "hypotheses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Hypothesis"
+            }
+          },
+          "summary": {
+            "$ref": "#/components/schemas/Summary"
+          },
+          "analysis": {
+            "$ref": "#/components/schemas/Analysis"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          }
+        },
+        "required": [
+          "event",
+          "capturedAt",
+          "reviewAsOf",
+          "simulated",
+          "site",
+          "asset",
+          "part",
+          "specification",
+          "production",
+          "peers",
+          "stock",
+          "diagnosis",
+          "hypotheses",
+          "summary",
+          "analysis",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

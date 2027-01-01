@@ -26,6 +26,7 @@
     "impact:demo": "node blueprints/pump-handover/compare-sites.js --impact",
     "anomaly:compare": "node blueprints/pump-handover/anomaly",
     "analyzer:demo": "node contracts/analyzer/demo.js",
+    "evidence:serve": "node api/evidence",
     "graph:check": "node knowledge/questions",
     "graph:query": "node knowledge/graph",
     "shacl:check": "node knowledge/shacl",
