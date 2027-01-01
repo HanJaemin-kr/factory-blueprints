@@ -10,7 +10,7 @@
 
 *공장 전체 구상 · 설비 사양(AAS), 생산 작업(MES), 재고(ERP), 정비 이력(CMMS)을 연결해 AI가 담당자의 판단을 돕는 것이 목표입니다.*
 
-## 현재 구현 · 01부터 11-C까지
+## 현재 구현 · 01부터 18-A까지
 
 **진동이 커진 펌프에는 측정 당시 어떤 베어링이 달려 있었고, 직전에 어떤 정비를 했을까요?**
 
@@ -32,7 +32,8 @@ flowchart TD
     R -->|MQTT| V["Node-RED · 진동 분석"]
     S --> V
     V --> W["모의 CMMS · 진행 작업과 완료 이력"]
-    W --> P["모의 MES · 생산 작업지시와 LOT 조회"] --> I2["모의 ERP · 교체용 베어링 재고 조회"] --> D["Shift report · Debug"]
+    W --> P["모의 MES · 생산 작업지시와 LOT 조회"] --> I2["모의 ERP · 교체용 베어링 재고 조회"]
+    I2 --> REV["생산 영향 검토"] --> D["Shift report · Debug"]
     classDef source fill:#e8f1ff,stroke:#4774aa,color:#12375f
     classDef result fill:#dcf6ed,stroke:#168069,color:#08473b
     class I,A,M source
@@ -250,9 +251,325 @@ npm run cmms:lookup -- pump-01 2026-05-13T09:00:00Z
 
 `maintenance.openOrders`는 접수와 진행 중인 작업, `completed`는 완료 이력, `cancelled`는 취소 이력입니다. 측정 이후에 시작하거나 끝난 시각은 표시하지 않습니다. 가장 최근 완료 시각이 같은 작업이 두 건 이상이면 `lastService`는 `null`이며 `maintenance.completed`에서 후보를 확인할 수 있습니다.
 
+## 두 사업장의 같은 시각 비교
+
+두 공장의 펌프가 모두 `pump-01`로 등록돼 있습니다. 설비를 식별할 때는 사업장 ID를 함께 사용합니다. 저장소 루트에서 의존성을 설치한 뒤 아래 명령으로 Node-RED의 두 시나리오를 비교하세요. Docker나 외부 서버가 필요 없습니다.
+
+~~~sh
+npm run sites:compare
+~~~
+
+| 사업장 | 현장 코드 | 5월 12일 현지 시각 | 외륜 주파수 | LOT | 가용 수량 | 최근 완료 정비 |
+| --- | --- | --- | --- | --- | --- | --- |
+| factory-01 | P-101 | 17시 (UTC+09) | 90 Hz | LOT-A | 3 | WO-102 |
+| factory-02 | B-P07 | 03시 (UTC−05) | 100 Hz | WEST-01 | 4 | MT-91 |
+
+두 입력의 `measurement.capturedAt`은 모두 `2026-05-12T08:00:00.000Z`입니다. Node-RED에서는 **factory-01 / P-101 impacts**와 **factory-02 / B-P07 impacts**를 실행하고 `siteMapping`에서 원본 코드와 시각, AAS 식별자를 확인하세요.
+
+[첫 사업장](blueprints/pump-handover/site.json)과 [두 번째 사업장](blueprints/pump-handover/factory-02.json)의 형식 차이는 [변환 코드](blueprints/pump-handover/sites.js)에서 처리합니다. 두 번째 사업장의 현지 기록은 고정 시차를 사용합니다. 일광 절약 시간 전환은 다루지 않습니다.
+
+**Start MQTT**를 누른 뒤 두 메시지를 발행할 수도 있습니다.
+
+~~~sh
+node blueprints/pump-handover/publish.js P-101 impacts pump-bearing-radial factory-01
+node blueprints/pump-handover/publish.js B-P07 impacts pump-bearing-radial factory-02
+~~~
+
+저장 모드에서는 `npm run influx:read -- pump-01 factory-02`로 두 번째 사업장을 조회하세요. 기존 Grafana 예제는 첫 사업장에 한정됩니다.
+
+## 생산 영향 검토
+
+**진동 소견이 나타난 순간에 어느 작업을 확인해야 할까요?** 서버 없이 아래 명령으로 모의 신호 7건을 비교하세요. 두 번째 명령은 이벤트 ID, 생산 구간, 정비 작업지시, 재고와 확인 항목도 출력합니다.
+
+~~~sh
+npm run impact:demo
+npm run impact:demo -- --details
+~~~
+
+| 5월 12일 UTC | 사례 | `impact.status` | 검토 대상 |
+| --- | --- | --- | --- |
+| 08시 | 펌프 01 기준 신호 | `no-finding` | 소견이 없어 후보를 만들지 않음 |
+| 08시 | 첫 사업장 P-101 충격 | `review` | PO-501 / LOT-A |
+| 08시 | 두 번째 사업장 B-P07 충격 | `review` | JOB-81 / WEST-01 |
+| 08시 | 모터 반구동측 충격 | `review` | PO-501 / LOT-A, 교체용 가용 재고 0개 |
+| 08시 30분 | LOT 전환 | `review` | PO-501 / LOT-B |
+| 09시 15분 | 생산 기록 공백 | `unresolved` | 작업 배정과 기록 범위 확인 |
+| 09시 45분 | 작업 중복 | `ambiguous` | PO-502 / LOT-C와 PO-503 / LOT-D 모두 확인 |
+
+Node-RED **Shift report**의 `impact.candidateRuns`에는 측정 순간에 해당 설비에 배정된 검토 후보가 들어갑니다. `evidence`는 근거, `unknowns`는 미확인 항목, `checks`는 작업자가 확인할 사항입니다. 예를 들어 P-101의 최근 완료 정비는 WO-102이고 WO-104는 이미 접수됐습니다. 같은 작업을 다시 요청하기 전에 진행 상황을 확인하세요.
+
+한 시점의 소견만으로 고장 지속 시간, LOT 불량, 라인 정지를 확정할 수 없습니다. 재고는 측정 당시 수량이며 `null`은 미확인, `0`은 가용 수량이 없다는 뜻입니다. 예제는 작업지시나 발주를 생성하지 않습니다.
+
+## 공통 식별자와 단위
+
+같은 이름의 설비도 사업장이 다르면 구분해야 합니다. **Shift report**의 `semantics.refs`에서 설비·장착 기록·측정 위치·이벤트 참조를 비교하세요. 베어링을 교체하면 `installation`이 바뀌고 `point`는 유지됩니다. `semantics.asOf`는 수신 시각과 관계없이 측정 시각입니다.
+
+[한영 용어 사전과 검사 방법](knowledge/README.md#한국어)에서 키 범위와 단위 규칙을 확인하세요. 첫 명령은 예제 AAS까지 대조하고 두 번째는 파일의 공통 측정 규격만 검사합니다.
+
+~~~sh
+npm run knowledge:check
+npm run knowledge:check -- contracts/measurement.example.json
+~~~
+
+## 장비 온톨로지
+
+**같은 사양의 베어링도 서로 다른 부품입니다.** 첫 사업장에서 펌프 01의 BR-001과 모터 구동측의 BR-003은 BearingA 사양을 공유합니다. BR 번호는 실습을 위해 부여한 가상 식별자입니다.
+
+~~~mermaid
+flowchart LR
+    P["측정 위치"] -->|관측| S["장착 위치 · 펌프 축"]
+    S -->|소속| A["설비 · pump-01"]
+    I["Fit01 · 교체 전"] --> S
+    J["Fit02 · 교체 후"] --> S
+    I --> B["부품 BR-001"] --> X["사양 BearingA"]
+    J --> C["부품 BR-004"] --> Y["사양 BearingB"]
+~~~
+
+아래 첫 두 명령은 교체 직전과 교체 시각을 비교합니다. `position`과 `point`는 그대로이고 `installation`, `part`, `specification`이 바뀝니다. 세 번째는 모터 반구동측의 BR-005를 조회합니다.
+
+~~~sh
+npm run equipment:lookup -- factory-01 pump-01 pump-bearing-radial 2026-05-13T08:59:59.999Z
+npm run equipment:lookup -- factory-01 pump-01 pump-bearing-radial 2026-05-13T09:00:00Z
+npm run equipment:lookup -- factory-01 motor-01 motor-nde-radial 2026-05-12T08:00:00Z
+~~~
+
+[장비 온톨로지와 예제](knowledge/equipment/README.md#한국어)에서 RDF 원본과 검증 방식을 확인하세요. Node-RED의 `Shift report.payload.equipment`는 사양이나 장착 기록이 AAS와 충돌하면 `conflict`, 해당 시각에 기록이 없으면 `unmapped`를 반환합니다.
+
+## 고장 온톨로지
+
+**진동 소견은 어느 부품이나 설비를 확인해야 하는지 알려 줍니다.** [고장 유형 6종](knowledge/failure/README.md#한국어)을 [장비 온톨로지](knowledge/equipment/equipment.ttl)에 연결했습니다.
+
+~~~mermaid
+flowchart LR
+    F["진동 분석 소견"] --> B["외륜 · 내륜 · 전동체 · 케이지"]
+    F --> S["불평형 · 축 정렬 불량"]
+    B -->|측정 시각| P["장착된 베어링"]
+    S --> A["펌프 또는 모터"]
+    P --> R["점검 후보"]
+    A --> R
+~~~
+
+~~~sh
+npm run failure:lookup
+npm run failure:lookup -- outer-race
+npm run impact:demo -- --details
+~~~
+
+**Shift report**에서 `failureModes`의 `findingIndex`로 원본 `findings`를 찾으세요. 첫 사업장의 펌프 01에 `outer-race` 소견이 있으면 교체 전에는 BR-001, 교체 시각부터는 BR-004가 점검 후보입니다. 같은 보고서의 불평형 소견은 설비를 가리킵니다. 신뢰도가 높아도 실제 고장 확인에는 별도 점검이 필요합니다.
+
+현재 모의 파형은 외륜 충격을 재현합니다. 나머지 고장 유형은 모의 지표를 분석기에 입력해 코드와 대상의 연결을 검증했습니다.
+
+## 진단 온톨로지
+
+`npm run diagnosis:demo`로 펌프의 기준 신호와 충격 신호를 비교합니다. [진단 규칙 6개](knowledge/diagnosis/README.md#한국어)는 베어링과 회전축 소견을 구분합니다.
+
+```mermaid
+flowchart LR
+    A["측정 이벤트"] --> B["포락선 고조파 분석"]
+    B --> C["BPFO 90 Hz · 원본 소견"]
+    C --> D["BR-001 외륜 이상 의심"]
+    E["측정 당시 부품과 고장 유형"] --> D
+```
+
+`Shift report`의 `diagnosis.hypotheses[].supportedBy`로 근거를 찾고 `findingIndex`로 원문을 확인합니다. 기준 신호의 `no-finding`은 분석기가 소견을 내지 않았다는 뜻입니다. 고장 확정에는 별도 점검이 필요합니다.
+
+## 정비 온톨로지
+
+`npm run maintenance:demo`로 [모의 점검 이력](knowledge/maintenance/README.md#한국어)을 재생합니다. WO-104 완료 시각인 5월 13일 09시(UTC)에 교체 부품과 점검 기록이 보고서에 나타납니다.
+
+```mermaid
+flowchart LR
+    H["BR-001 외륜 이상 의심"] --> R["탈거품 점검 · 외륜 손상 확인"]
+    W["WO-104"] --> A["베어링 교체"]
+    A --> R
+    A --> P["BR-004 장착"]
+```
+
+`maintenanceTrace.reviews`가 참조하는 가설은 교체 전 BR-001에 관한 것입니다. 새 부품의 진단은 별도로 유지합니다.
+
+## 생산·자재 온톨로지
+
+`npm run production:demo`로 두 사업장의 [생산 구간과 교체용 자재 재고](knowledge/production/README.md#한국어)를 비교합니다. 5월 12일 08시(UTC) factory-01의 예제입니다.
+
+```mermaid
+flowchart LR
+    M["pump-01 측정"] --> R["MES · RUN-01"]
+    R --> O["생산 작업지시 PO-501"]
+    R --> L["LOT-A"]
+    M --> P["장착 부품 BR-001"]
+    P --> S["AAS 베어링 사양 A"]
+    S --> I["ERP 품목 BRG-A"]
+    I --> W["MRO-01 · 보유 8개, 예약 5개, 가용 3개"]
+```
+
+`productionTrace`는 측정 당시의 생산 배정과 재고를 보여줍니다. 생산 구간이 겹치면 후보를 모두 남깁니다. LOT의 품질 영향이나 실제 자재 출고는 별도 기록으로 확인해야 합니다.
+
+## AAS 의미 식별자와 장비 온톨로지
+
+`npm run aas:check`로 두 사업장의 장착 이력 6건을 대조합니다. [매핑 규칙](knowledge/aas/README.md#한국어)은 현장마다 다른 속성 이름을 공통 개념에 연결합니다.
+
+```mermaid
+flowchart LR
+    A["factory-01 · InstalledAt"] -->|semanticId| T["장착 시각 · eq:installedAt"]
+    B["factory-02 · MountedOn"] -->|semanticId| T
+    T --> C["측정 당시 장착 이력 선택"]
+    C --> D["베어링 사양과 외륜 주파수 차수 조회"]
+```
+
+`Shift report`의 `aasMapping`에서 원본 이름과 의미 식별자를 확인하세요. 이전 예제의 AAS를 사용 중이라면 새 `aas.json`과 흐름을 함께 적용하세요. 필요한 의미 식별자가 없으면 조회가 중단됩니다.
+
+## SHACL 데이터 검증
+
+`npm run shacl:check`로 [필수 관계와 단위](knowledge/shacl/README.md#한국어)를 오프라인에서 검사합니다. `npm test`에도 이 검증이 포함됩니다.
+
+```mermaid
+flowchart LR
+    T["장비 이력과 온톨로지"] --> V["SHACL 규칙 검사"]
+    J["AAS·측정·ERP 예제"] --> P["검사할 값과 관계 추출"] --> V
+    V -->|통과| OK["검증 결과 확인"]
+    V -->|위반| E["대상·속성·규칙 확인 후 수정"]
+```
+
+기여할 장비 파일만 검사하려면 `npm run shacl:check -- --equipment knowledge/equipment/example.ttl`에서 파일 경로를 바꾸세요. [실패 예제](knowledge/shacl/invalid.example.ttl)는 부품 연결 누락과 장착·탈거 시각 역전을 보여줍니다.
+
+## 지식 그래프에서 관계 조회
+
+`npm run graph:query`로 5월 12일 07:30 UTC의 모의 펌프 측정값에서 출발해 [생산·재고·진단 근거](knowledge/graph/README.md#한국어)를 조회합니다. Node-RED로 예제 일곱 건을 재생하고 메모리에서 RDF 그래프를 구축합니다.
+
+```mermaid
+flowchart LR
+    E["pump-01 측정"] --> R["RUN-01"] --> L["PO-501 · LOT-A"]
+    E --> B["BR-001"] --> S["베어링 사양 A"]
+    S --> P["같은 사양 · pump-02, motor-01 구동측"]
+    E --> W["MRO-01 · BRG-A 가용 3개"]
+    E --> H["외륜 이상 의심"]
+    H -->|다음 날 09:00 UTC부터| V["WO-104 · 탈거품 손상 확인"]
+```
+
+`npm run graph:query -- demo-pump-01-0730 2026-05-13T09:00:00Z`로 점검 결과를 함께 봅니다. 생산 LOT와 재고는 측정 시점 기준으로 유지합니다. `npm run graph:query -- overlap`에서 두 LOT가 동시에 배정된 예제를 확인하세요.
+
+## 현장 질문과 반례 회귀 테스트
+
+`npm run graph:check`는 모의 신호 7건으로 그래프를 재구축하고 [현장 질문 10개](knowledge/questions/README.md#한국어)의 기본 사례와 반례를 비교합니다. 질문 문장은 검증할 판단을 설명하고, 이벤트와 조회 시각이 실제 조회 조건을 결정합니다.
+
+| 현장 질문 | 기본 사례 | 반례 |
+| --- | --- | --- |
+| WO-104의 점검 결과를 볼 수 있나요? | 완료 시각에 확인 가능 | 1밀리초 전에는 미확인 |
+| 생산 LOT 하나를 확정할 수 있나요? | 배정 공백으로 후보 없음 | 중복 배정으로 후보 두 개 |
+| 창고에 있는 베어링을 쓸 수 있나요? | 보유 8개 중 3개 가용 | 보유 2개가 모두 예약돼 가용 0개 |
+
+`npm run graph:check -- review-boundary --json`으로 완료 직전과 직후의 기대값과 조회값을 확인하세요. 코드 없이 [현장 질문과 반례를 제안](.github/ISSUE_TEMPLATE/field-question.md)할 수 있습니다.
+
+## 진단 분석기 공통 입출력 v1.0
+
+`npm run analyzer:demo`로 기준 신호와 충격 신호를 각각 두 분석기에 넣어 [공통 입출력 규격](contracts/analyzer/README.md#한국어)을 확인합니다.
+
+```mermaid
+flowchart LR
+    A["측정 이벤트·위치·파형·분석 조건"] --> B["입력 검증"]
+    B --> C["진동 규칙 분석기"]
+    B --> D["RMS 계산기 · 데모"]
+    C --> E["결과 검증 · 출처와 단위"]
+    D --> E
+    E --> F["분석기와 버전·지표·소견·경고"]
+```
+
+펌프 흐름은 진동 규칙 분석기의 결과를 `Shift report`의 `analyzerResult`에 담습니다. 데모의 RMS 계산기는 신호 크기만 계산합니다. `unavailable`은 분석 불가를 뜻하며 빈 소견으로 정상 판정을 내리지 않습니다.
+
+## ML 이상 탐지와 진동 규칙 비교
+
+`npm run anomaly:compare`는 모의 펌프 신호를 학습 40건, 임계값 설정 20건, 평가 40건으로 나눕니다. [비교 실험](blueprints/pump-handover/anomaly/README.md#한국어)은 정상 부하 변화를 정상으로, 단발 충격을 이상으로 분류합니다.
+
+| 분석기와 학습 조건 | 이상 감지 | 정상 오탐 |
+| --- | --- | --- |
+| 진동 규칙 | 16 / 24 | 0 / 16 |
+| 5-NN · 기준 신호 | 24 / 24 | 10 / 16 |
+| 5-NN · 정상 부하 변화 포함 | 24 / 24 | 7 / 16 |
+
+`npm run anomaly:compare -- --html comparison.html`로 오프라인 보고서를 만듭니다. 두 번째 ML 조건은 첫 결과를 본 뒤 같은 평가 자료로 비교한 탐색적 실험입니다. 현장 고장 진단 성능은 별도 검증이 필요합니다.
+
+## 읽기 전용 근거 조회 API
+
+`npm run evidence:serve`로 [로컬 API](api/evidence/README.md#한국어)를 시작한 뒤 [이벤트 목록](http://127.0.0.1:18082/v1/events)을 엽니다. 모의 이벤트 7건으로 만든 그래프를 조회합니다. 원시 파형은 응답에 포함하지 않습니다.
+
+```mermaid
+flowchart LR
+    F["모의 인수인계 보고서"] --> G["RDF 그래프 · SHACL 검증"]
+    G --> A["로컬 근거 조회 API"]
+    A --> L["GET · 이벤트 목록"]
+    A --> E["GET · 측정 당시 LOT·재고·진단 근거"]
+    E --> R["reviewAsOf까지 완료한 점검"]
+```
+
+같은 이벤트의 [측정 당시 근거](http://127.0.0.1:18082/v1/events/factory-01/publisher/demo-pump-01-0730)와 [정비 완료 후 근거](http://127.0.0.1:18082/v1/events/factory-01/publisher/demo-pump-01-0730?reviewAsOf=2026-05-13T09:00:00Z)를 비교하세요. WO-104 확인 결과만 추가되고 측정 당시 LOT-A와 가용 재고 3개는 유지됩니다.
+
+## MCP 에이전트 도구
+
+`npm run mcp:demo`를 실행하면 [MCP 클라이언트](mcp/evidence/README.md#한국어)가 표준 입출력으로 서버를 시작하고 읽기 전용 도구 5개를 호출합니다. 별도 AI 계정이나 API 키 없이 모의 이벤트 7건으로 확인할 수 있습니다.
+
+```mermaid
+flowchart LR
+    C["MCP 클라이언트"] -->|stdio| M["이벤트 목록 · 전체 근거 · 생산 · 재고 · 진단과 점검"]
+    M -->|기본| S["16단계 조회 서비스"]
+    M -->|api-port 지정| A["로컬 HTTP API"] --> S
+    S --> G["검증된 모의 지식 그래프"]
+```
+
+`list_events`로 이벤트를 찾고 `get_diagnosis_reviews`로 점검 시각 전후를 비교하세요. `get_production_context`와 `get_spare_context`는 측정 당시 정보를 제공합니다. `get_event_evidence`는 전체 근거를 반환합니다.
+
+## 제조 AI 에이전트
+
+[제조 에이전트](agents/manufacturing/README.md#한국어)는 한영 예문과 질문의 유사도를 비교해 조회할 도구를 고릅니다. 외부 모델이나 API 키 없이 모의 데이터로 실행합니다.
+
+```mermaid
+flowchart LR
+    Q["한영 질문"] --> A["질문 분류"] --> S["MCP 측정 목록"]
+    S -->|여러 건| C["후보 제시"]
+    S -->|한 건| T["진단·정비 / 생산 / 재고 조회"]
+    T --> R["시각과 출처를 붙인 답변"]
+```
+
+```sh
+npm run agent:demo
+npm run agent:ask -- "펌프 1호의 진동 이상과 생산 LOT, 재고는?" --event demo-pump-01-0730
+```
+
+측정 당시에는 BR-001 외륜 이상이 의심됐고, 배정은 LOT-A, 가용 재고는 3개였습니다. 명령 끝에 `--review-as-of 2026-05-13T09:00:00Z`를 추가하면 다음 날 점검 WO-104에서 외륜 이상을 확인하고 BR-004로 교체한 기록도 표시합니다. `--json`으로 문장별 출처 ID와 도구 호출을 확인하세요.
+
+## LLM 교대 인수인계 초안
+
+[로컬 모델 실행 방법](agents/handover/README.md#한국어)을 따라 한 측정의 인수인계 초안을 생성하세요. `npm run handover:demo`는 모델 없이 서식을 보여줍니다.
+
+```mermaid
+flowchart LR
+    A["제조 에이전트"] --> B["문장별 근거 ID"]
+    B --> C["로컬 LLM 요약 항목 선택"]
+    C --> D["참조 검증"]
+    B --> E["원문과 각주 조립"]
+    D --> E --> H["담당자 검토"]
+```
+
+측정 당시 BR-001 외륜 이상 의심과 다음 날 WO-104 점검 결과를 구분합니다. LLM이 핵심 근거와 검토 질문을 고르고, 원본 수치와 출처를 유지합니다.
+
+## 인수인계 초안 평가
+
+[평가 방법](agents/handover/EVALUATION.md#한국어)에 따라 같은 측정과 점검 기준 시각으로 규칙 기반 서식과 LLM 초안을 비교합니다. `npm run handover:evaluate`는 서식만 검사합니다. `-- --model 파일경로`를 추가하면 두 방식을 모두 평가합니다.
+
+```mermaid
+flowchart LR
+    A["현장 질문과 반례"] --> B["동일 시점의 MCP 근거"]
+    B --> C["규칙 기반 서식"]
+    B --> D["LLM 초안"]
+    C & D --> E["사실·출처·미확정 표시 검사"]
+    C & D --> F["무작위 순서로 담당자 검토"]
+    F --> G["검토 시간과 수정 필요 여부"]
+```
+
+자동 평가 결과에서 사람의 검토 시간은 미측정으로 남습니다. `npm run handover:review`로 별도 측정합니다.
+
 ## 개발 순서
 
-**2단계 예제를 구현했습니다.** 09-B부터 09-D까지 [측정 데이터 규격 v1.0](contracts/README.md#한국어)을 적용했습니다. 10번에서 InfluxDB 저장과 조회를 추가했습니다. 10-A에서 모터 양쪽에 같은 분석기를 적용했습니다. 11번은 Grafana에서 측정 추세와 결측을 보여줍니다. 11-A에서 모의 MES 생산 작업과 LOT를 연결했습니다. 11-B에서 모의 ERP 가용 재고를 조회합니다. 11-C에서 CMMS 정비 작업지시와 완료 시각을 연결했습니다. 다음은 **11-D 설비 코드와 시간대가 다른 두 현장 매핑**입니다.
+**2단계 예제를 구현했습니다.** 09-B부터 09-D까지 [측정 데이터 규격 v1.0](contracts/README.md#한국어)을 적용했습니다. 10번에서 InfluxDB 저장과 조회를 추가했습니다. 10-A에서 모터 양쪽에 같은 분석기를 적용했습니다. 11번은 Grafana에서 측정 추세와 결측을 보여줍니다. 11-A에서 모의 MES 생산 작업과 LOT를 연결했습니다. 11-B에서 모의 ERP 가용 재고를 조회합니다. 11-C에서 CMMS 정비 작업지시와 완료 시각을 연결했습니다. 11-D에서 두 사업장의 코드와 시각을 변환합니다. 11-E에서 생산 영향 검토 후보와 근거를 표시합니다. 12번에서 식별자·시각·단위 규칙을 정의했습니다. 12-A에서 장비·부품·장착 기간을 연결했습니다. 12-B에서 고장 유형과 적용 대상을 연결했습니다. 12-C에서 관측·분석법·근거·가설을 연결했습니다. 12-D에서 정비 조치와 점검 결과를 연결했습니다. 12-E에서 생산 구간과 자재 재고를 연결했습니다. 13에서 AAS 의미 식별자를 장비 온톨로지에 연결했습니다. 13-A에서 SHACL로 필수 관계와 단위를 검증합니다. 14에서 지식 그래프 관계 조회를 추가했습니다. 14-A에서 현장 질문과 반례를 자동 검증합니다. 15에서 진단 분석기의 공통 입출력을 정의했습니다. 15-A에서 ML 이상 탐지와 진동 규칙을 비교합니다. 16에서 읽기 전용 근거 조회 API를 제공합니다. 16-A에서 MCP 조회 도구 5개를 제공합니다. 17에서 제조 에이전트가 여러 업무의 근거를 함께 조회합니다. 18에서 출처를 포함한 인수인계 초안을 만듭니다. 18-A에서 사실 오류·근거 누락과 검토 시간을 평가합니다. 다음은 **19 반복 사용 사례에 맞춘 Python·JavaScript SDK 개발**입니다.
 
 | 단계 | 세부 순서 | 주제 | 검증 목표 |
 | --- | --- | --- | --- |
@@ -268,6 +585,8 @@ npm run cmms:lookup -- pump-01 2026-05-13T09:00:00Z
 ### 목표 구조 · 향후 계획
 
 **진동이 커졌을 때 어떤 LOT를 생산했고, 교체할 부품은 사용할 수 있었을까요?** 먼저 생산관리(MES), 전사적 자원관리(ERP), 설비보전관리(CMMS)의 샘플 기록을 읽기 전용으로 연결합니다. 실제 MES·ERP 연동은 22번에서 다룹니다.
+
+아래 그림은 초기 설계입니다. 현재 구현한 오프라인 그래프는 위의 [관계 조회](#지식-그래프에서-관계-조회)를 참고하세요.
 
 ![현재 실행되는 펌프 인수인계 경로는 초록색 실선, 현장 센서·시계열·지식 그래프·AI 연동 계획은 파란색 점선으로 표시한 구조도.](docs/images/architecture.ko.png)
 

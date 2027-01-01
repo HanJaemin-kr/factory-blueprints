@@ -14,7 +14,7 @@
 | Knowledge modeling | A broad vocabulary can outgrow the queries it serves. | Collect questions and counterexamples first. Define equipment, failure, diagnosis and maintenance relationships as needed. |
 | Contributors | A maintenance specialist may have a useful counterexample without a runnable flow. | Accept scenarios, mappings, counterexamples, test results and docs independently. |
 
-**Current scope** is documented in the [pump example](../blueprints/pump-handover/README.md) and its [architecture](../blueprints/pump-handover/architecture.md). Steps 01–09 run today. Initial guidance for 09-A and 09-E is available. Steps 09-B through 09-D implement [measurement metadata v1.0](../contracts/README.md). Step 10 adds optional InfluxDB storage. Step 10-A covers both motor ends. Step 11 adds a [Grafana dashboard](../README.md#explore-the-grafana-dashboard). Step 11-A adds [sample MES lookup](../README.md#trace-a-production-lot-in-the-sample-mes). Step 11-B adds [sample ERP stock](../README.md#check-bearing-stock-in-the-sample-erp). Step 11-C adds [CMMS history](../README.md#trace-cmms-work-orders-and-completions). Steps 11-D onward are proposals in intended order. Feedback is welcome throughout.
+**Current scope** is documented in the [pump example](../blueprints/pump-handover/README.md) and its [architecture](../blueprints/pump-handover/architecture.md). Steps 01–09 run today. Initial guidance for 09-A and 09-E is available. Steps 09-B through 09-D implement [measurement metadata v1.0](../contracts/README.md). Step 10 adds optional InfluxDB storage. Step 10-A covers both motor ends. Step 11 adds a [Grafana dashboard](../README.md#explore-the-grafana-dashboard). Step 11-A adds [sample MES lookup](../README.md#trace-a-production-lot-in-the-sample-mes). Step 11-B adds [sample ERP stock](../README.md#check-bearing-stock-in-the-sample-erp). Step 11-C adds [CMMS history](../README.md#trace-cmms-work-orders-and-completions). Step 11-D adds [multi-site mapping](../README.md#compare-two-sites-at-the-same-instant). Step 11-E adds [production review](../README.md#review-possible-production-impact). Step 12 defines [shared terms](../knowledge/README.md). Step 12-A adds the [equipment ontology](../knowledge/equipment/README.md). Step 12-B adds [failure modes](../knowledge/failure/README.md). Step 12-C adds [diagnosis traces](../knowledge/diagnosis/README.md). Step 12-D adds [maintenance and inspection records](../knowledge/maintenance/README.md). Step 12-E adds [production and material terms](../knowledge/production/README.md). Step 13 adds [AAS semantic mappings](../knowledge/aas/README.md). Step 13-A adds [SHACL validation](../knowledge/shacl/README.md). Step 14 adds [knowledge graph queries](../knowledge/graph/README.md). Step 14-A validates [field questions and counterexamples](../knowledge/questions/README.md). Step 15 adds the [analyzer interface](../contracts/analyzer/README.md). Step 15-A adds the [ML and rule comparison](../blueprints/pump-handover/anomaly/README.md). Step 16 provides a [read-only evidence API](../api/evidence/README.md). Step 16-A provides [read-only MCP tools](../mcp/evidence/README.md). Step 17 adds the [manufacturing agent](../agents/manufacturing/README.md). Step 18 adds [cited handover drafts](../agents/handover/README.md). Step 18-A provides [handover evaluation](../agents/handover/EVALUATION.md). Steps 19 onward are proposals in intended order. Feedback is welcome throughout.
 
 <a id="phase-1"></a>
 
@@ -62,8 +62,8 @@
 | 11-A | Read sample MES production orders, lots and time intervals | Available |
 | 11-B | Read sample ERP items, on-hand stock and reservations | Available |
 | 11-C | Map CMMS maintenance orders and completion times separately | Available |
-| 11-D | Map two sites with different codes and time zones | Next |
-| 11-E | Report potentially affected orders with evidence and unknowns | Planned |
+| 11-D | Map two sites with different codes and time zones | Available |
+| 11-E | Report potentially affected orders with evidence and unknowns | Available |
 
 <a id="phase-4"></a>
 
@@ -73,16 +73,16 @@
 
 | Step | Work | Status |
 | --- | --- | --- |
-| 12 | Define shared terms for identity, time and units | Planned |
-| 12-A | Model equipment, components and installation periods | Planned |
-| 12-B | Define failure modes and applicable components | Planned |
-| 12-C | Link observations, methods, evidence and hypotheses | Planned |
-| 12-D | Link maintenance actions and confirmed outcomes | Planned |
-| 12-E | Model the required production and material terms | Planned |
-| 13 | Map AAS properties and semantic identifiers to ontology terms | Planned |
-| 13-A | Check required relationships and units with SHACL | Planned |
-| 14 | Query linked records through a knowledge graph | Planned |
-| 14-A | Automate manufacturing questions and counterexamples | Planned |
+| 12 | Define shared terms for identity, time and units | Available |
+| 12-A | Model equipment, components and installation periods | Available |
+| 12-B | Define failure modes and applicable components | Available |
+| 12-C | Link observations, methods, evidence and hypotheses | Available |
+| 12-D | Link maintenance actions and confirmed outcomes | Available |
+| 12-E | Model the required production and material terms | Available |
+| 13 | Map AAS properties and semantic identifiers to ontology terms | Available |
+| 13-A | Check required relationships and units with SHACL | Available |
+| 14 | Query linked records through a knowledge graph | Available |
+| 14-A | Automate manufacturing questions and counterexamples | Available |
 
 <a id="phase-5"></a>
 
@@ -92,13 +92,13 @@
 
 | Step | Work | Status |
 | --- | --- | --- |
-| 15 | Define the diagnostic analyzer interface | Planned |
-| 15-A | Compare ML anomaly detection with a rule-based baseline | Planned |
-| 16 | Expose evidence through a read-only API | Planned |
-| 16-A | Expose selected queries as agent tools via MCP | Planned |
-| 17 | Test one manufacturing agent across domains | Planned |
-| 18 | Generate an LLM handover draft with source references | Planned |
-| 18-A | Evaluate factual errors, missing evidence and review time | Planned |
+| 15 | Define the diagnostic analyzer interface | Available |
+| 15-A | Compare ML anomaly detection with a rule-based baseline | Available |
+| 16 | Expose evidence through a read-only API | Available |
+| 16-A | Expose selected queries as agent tools via MCP | Available |
+| 17 | Test one manufacturing agent across domains | Available |
+| 18 | Generate an LLM handover draft with source references | Available |
+| 18-A | Evaluate factual errors, missing evidence and review time | Available |
 
 <a id="phase-6"></a>
 
@@ -108,7 +108,7 @@
 
 | Step | Work | Status |
 | --- | --- | --- |
-| 19 | Build Python and JavaScript SDKs for recurring use cases | Planned |
+| 19 | Build Python and JavaScript SDKs for recurring use cases | Next |
 | 20 | Test third-party module compatibility | Planned |
 | 21 | Publish a searchable blueprint catalog | Planned |
 | 22 | Connect real MES and ERP systems through adapters | Planned |
