@@ -1,0 +1,44 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix eq: <urn:factory-blueprints:equipment:> .
+@prefix dx: <urn:factory-blueprints:diagnosis:> .
+@prefix fm: <urn:factory-blueprints:failure:> .
+@prefix mt: <urn:factory-blueprints:maintenance:> .
+@prefix pm: <urn:factory-blueprints:production:> .
+@prefix kg: <urn:factory-blueprints:graph:> .
+@prefix check: <urn:factory-blueprints:check:> .
+
+check:GraphObservation a sh:NodeShape ; sh:targetClass dx:Observation ;
+    sh:property [ sh:path kg:capturedAt ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ] ;
+    sh:property [ sh:path pm:observedBalance ; sh:maxCount 1 ; sh:class pm:Balance ] ;
+    sh:property [ sh:path pm:matchedRun ; sh:maxCount 1 ; sh:class pm:Run ] ;
+    sh:property [ sh:path pm:candidateRun ; sh:class pm:Run ] ;
+    sh:or ( [ sh:property [ sh:path pm:matchedRun ; sh:maxCount 0 ] ]
+            [ sh:property [ sh:path pm:candidateRun ; sh:maxCount 0 ] ] ) .
+
+check:Run a sh:NodeShape ; sh:targetClass pm:Run ;
+    sh:property [ sh:path pm:order ; sh:minCount 1 ; sh:maxCount 1 ; sh:class pm:ProductionOrder ] ;
+    sh:property [ sh:path pm:lot ; sh:minCount 1 ; sh:maxCount 1 ; sh:class pm:Lot ] ;
+    sh:property [ sh:path pm:usesAsset ; sh:minCount 1 ; sh:class eq:Asset ] .
+
+check:Analysis a sh:NodeShape ; sh:targetClass dx:Analysis ;
+    sh:property [ sh:path dx:analyzes ; sh:minCount 1 ; sh:maxCount 1 ; sh:class dx:Observation ] .
+
+check:Evidence a sh:NodeShape ; sh:targetClass dx:Evidence ;
+    sh:property [ sh:path dx:generatedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:class dx:Analysis ] ;
+    sh:property [ sh:path dx:appliesRule ; sh:minCount 1 ; sh:maxCount 1 ; sh:class dx:Rule ] .
+
+check:Hypothesis a sh:NodeShape ; sh:targetClass dx:Hypothesis ;
+    sh:property [ sh:path dx:supportedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:class dx:Evidence ] ;
+    sh:property [ sh:path dx:mode ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fm:FailureMode ] ;
+    sh:property [ sh:path dx:target ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:or ( [ sh:class eq:Component ] [ sh:class eq:Asset ] ) ] .
+
+check:Action a sh:NodeShape ; sh:targetClass mt:Action ;
+    sh:property [ sh:path mt:fulfills ; sh:minCount 1 ; sh:maxCount 1 ; sh:class mt:WorkOrder ] ;
+    sh:property [ sh:path kg:completedAt ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ] ;
+    sh:property [ sh:path mt:records ; sh:maxCount 1 ; sh:class mt:Review ] .
+
+check:Review a sh:NodeShape ; sh:targetClass mt:Review ;
+    sh:property [ sh:path mt:reviews ; sh:minCount 1 ; sh:maxCount 1 ; sh:class dx:Hypothesis ] ;
+    sh:property [ sh:path mt:outcome ; sh:minCount 1 ; sh:maxCount 1 ; sh:class mt:Outcome ] .

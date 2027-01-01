@@ -1,0 +1,44 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix eq: <urn:factory-blueprints:equipment:> .
+@prefix check: <urn:factory-blueprints:check:> .
+
+check:Asset a sh:NodeShape ;
+    sh:targetClass eq:Asset ; sh:targetSubjectsOf eq:atSite ;
+    sh:nodeKind sh:IRI ; sh:class eq:Asset ;
+    sh:property [ sh:path eq:atSite ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ; sh:class eq:Site ] .
+
+check:Position a sh:NodeShape ;
+    sh:targetClass eq:Position ; sh:targetSubjectsOf eq:positionOf ;
+    sh:nodeKind sh:IRI ; sh:class eq:Position ;
+    sh:property [ sh:path [ sh:inversePath eq:observes ] ; sh:minCount 1 ;
+        sh:message "A position needs a measurement point linked by eq:observes." ] ;
+    sh:property [ sh:path eq:positionOf ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ; sh:class eq:Asset ] .
+
+check:Point a sh:NodeShape ;
+    sh:targetClass eq:MeasurementPoint ; sh:targetSubjectsOf eq:observes ;
+    sh:nodeKind sh:IRI ; sh:class eq:MeasurementPoint ;
+    sh:property [ sh:path eq:observes ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ; sh:class eq:Position ] .
+
+check:Component a sh:NodeShape ;
+    sh:targetClass eq:Component ; sh:targetSubjectsOf eq:hasSpecification ;
+    sh:nodeKind sh:IRI ; sh:class eq:Component ;
+    sh:property [ sh:path eq:hasSpecification ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ; sh:class eq:Specification ] .
+
+check:Installation a sh:NodeShape ;
+    sh:targetClass eq:Installation ;
+    sh:targetSubjectsOf eq:component, eq:atPosition, eq:installedAt, eq:removedAt ;
+    sh:nodeKind sh:IRI ; sh:class eq:Installation ;
+    sh:property [ sh:path eq:component ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ; sh:class eq:Component ] ;
+    sh:property [ sh:path eq:atPosition ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ; sh:class eq:Position ] ;
+    sh:property [ sh:path eq:installedAt ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:dateTime ; sh:lessThan eq:removedAt ;
+        sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$" ] ;
+    sh:property [ sh:path eq:removedAt ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+        sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$" ] .

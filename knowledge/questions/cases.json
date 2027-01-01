@@ -1,0 +1,268 @@
+[
+  {
+    "id": "installed-part",
+    "question": {
+      "ko": "교체 전후 펌프 1호에 장착된 베어링은 무엇인가요?",
+      "en": "Which bearing was installed before and after replacement?"
+    },
+    "example": {
+      "event": "demo-pump-01-0730",
+      "expect": {
+        "part": "factory-01:BR-001",
+        "specification": "A"
+      }
+    },
+    "counterexample": {
+      "event": "demo-completed",
+      "expect": {
+        "part": "factory-01:BR-004",
+        "specification": "B"
+      }
+    }
+  },
+  {
+    "id": "lot-boundary",
+    "question": {
+      "ko": "같은 작업지시에서 LOT가 전환되는 시각에는 어느 LOT를 조회하나요?",
+      "en": "Which lot applies at the changeover within one production order?"
+    },
+    "example": {
+      "event": "demo-pump-01-0730",
+      "expect": {
+        "order": "factory-01:line-1:PO-501",
+        "lot": "factory-01:line-1:LOT-A"
+      }
+    },
+    "counterexample": {
+      "event": "lot-change",
+      "expect": {
+        "order": "factory-01:line-1:PO-501",
+        "lot": "factory-01:line-1:LOT-B"
+      }
+    }
+  },
+  {
+    "id": "lot-overlap",
+    "question": {
+      "ko": "배정 공백과 중복 배정에서 확정할 수 있는 LOT가 있나요?",
+      "en": "Can a unique lot be selected during a gap or overlapping runs?"
+    },
+    "example": {
+      "event": "gap",
+      "expect": {
+        "productionStatus": "unmatched",
+        "lot": null,
+        "candidateLots": []
+      }
+    },
+    "counterexample": {
+      "event": "overlap",
+      "expect": {
+        "productionStatus": "ambiguous",
+        "lot": null,
+        "candidateLots": [
+          "factory-01:line-1:LOT-C",
+          "factory-01:line-1:LOT-D"
+        ]
+      }
+    }
+  },
+  {
+    "id": "mes-coverage",
+    "question": {
+      "ko": "생산 배정이 없는 경우와 MES 자료 범위 밖을 구분하나요?",
+      "en": "Is a gap in assignments distinguishable from missing MES coverage?"
+    },
+    "example": {
+      "event": "gap",
+      "expect": {
+        "productionStatus": "unmatched",
+        "lot": null
+      }
+    },
+    "counterexample": {
+      "event": "demo-completed",
+      "expect": {
+        "productionStatus": "outside-coverage",
+        "lot": null
+      }
+    }
+  },
+  {
+    "id": "same-spec",
+    "question": {
+      "ko": "측정 시점에 같은 사업장에서 동일 사양을 쓰는 다른 설비는 무엇인가요?",
+      "en": "Which other assets at the site used the same specification at capture time?"
+    },
+    "example": {
+      "event": "demo-pump-01-0730",
+      "expect": {
+        "peerInstallations": [
+          "factory-01:pump-02:Fit01",
+          "factory-01:motor-01:FitDE"
+        ]
+      }
+    },
+    "counterexample": {
+      "event": "demo-completed",
+      "expect": {
+        "peerInstallations": [
+          "factory-01:motor-01:FitNDE"
+        ]
+      }
+    }
+  },
+  {
+    "id": "site-scope",
+    "question": {
+      "ko": "현장 부품 번호가 같아도 사업장별 품목과 창고가 구분되나요?",
+      "en": "Do identical local part numbers resolve to separate site inventories?"
+    },
+    "example": {
+      "event": "demo-pump-01-0730",
+      "expect": {
+        "part": "factory-01:BR-001",
+        "item": "factory-01:BRG-A",
+        "warehouse": "factory-01:MRO-01",
+        "available": 3
+      }
+    },
+    "counterexample": {
+      "event": "west",
+      "expect": {
+        "part": "factory-02:BR-001",
+        "item": "factory-02:SP-77",
+        "warehouse": "factory-02:WEST-MRO",
+        "available": 4
+      }
+    }
+  },
+  {
+    "id": "reserved-stock",
+    "question": {
+      "ko": "재고가 있어도 모두 예약된 경우 가용 수량은 몇 개인가요?",
+      "en": "How many spares remain available when all stock is reserved?"
+    },
+    "example": {
+      "event": "demo-pump-01-0730",
+      "expect": {
+        "onHand": 8,
+        "reserved": 5,
+        "available": 3,
+        "unit": "EA",
+        "stockStatus": "available"
+      }
+    },
+    "counterexample": {
+      "event": "motor-nde",
+      "expect": {
+        "onHand": 2,
+        "reserved": 2,
+        "available": 0,
+        "unit": "EA",
+        "stockStatus": "unavailable"
+      }
+    }
+  },
+  {
+    "id": "diagnostic-evidence",
+    "question": {
+      "ko": "진동 소견에 연결된 지표와 가설은 무엇이며 기준 신호에서도 나타나나요?",
+      "en": "Which indicator and hypothesis are present for impacts and for the baseline?"
+    },
+    "example": {
+      "event": "demo-pump-01-0730",
+      "expect": {
+        "diagnosis": "suspected",
+        "indicators": [
+          "BPFO"
+        ],
+        "modes": [
+          "OuterRace"
+        ],
+        "targets": [
+          "part:factory-01:BR-001"
+        ],
+        "evidence": [
+          "factory-01:publisher:demo-pump-01-0730:analysis:evidence:0"
+        ]
+      }
+    },
+    "counterexample": {
+      "event": "demo-completed",
+      "expect": {
+        "diagnosis": "no-finding",
+        "indicators": [],
+        "modes": [],
+        "targets": [],
+        "evidence": []
+      }
+    }
+  },
+  {
+    "id": "review-boundary",
+    "question": {
+      "ko": "정비가 완료되기 직전에도 점검 결과를 확인할 수 있나요?",
+      "en": "Is the inspection result visible just before completion?"
+    },
+    "example": {
+      "event": "demo-pump-01-0730",
+      "reviewAsOf": "2026-05-13T09:00:00Z",
+      "expect": {
+        "diagnosis": "suspected",
+        "outcomes": [
+          "Confirmed"
+        ],
+        "workOrders": [
+          "factory-01:WO-104"
+        ],
+        "available": 3,
+        "lot": "factory-01:line-1:LOT-A"
+      }
+    },
+    "counterexample": {
+      "event": "demo-pump-01-0730",
+      "reviewAsOf": "2026-05-13T08:59:59.999Z",
+      "expect": {
+        "diagnosis": "suspected",
+        "outcomes": [],
+        "workOrders": [],
+        "available": 3,
+        "lot": "factory-01:line-1:LOT-A"
+      }
+    }
+  },
+  {
+    "id": "review-identity",
+    "question": {
+      "ko": "같은 부품의 다른 이상 소견에도 이전 가설의 확인 결과가 붙나요?",
+      "en": "Does another observation of the same component inherit the inspection verdict?"
+    },
+    "example": {
+      "event": "demo-pump-01-0730",
+      "reviewAsOf": "2026-05-13T09:00:00Z",
+      "expect": {
+        "targets": [
+          "part:factory-01:BR-001"
+        ],
+        "outcomes": [
+          "Confirmed"
+        ],
+        "workOrders": [
+          "factory-01:WO-104"
+        ]
+      }
+    },
+    "counterexample": {
+      "event": "lot-change",
+      "reviewAsOf": "2026-05-13T09:00:00Z",
+      "expect": {
+        "targets": [
+          "part:factory-01:BR-001"
+        ],
+        "outcomes": [],
+        "workOrders": []
+      }
+    }
+  }
+]

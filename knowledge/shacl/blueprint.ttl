@@ -1,0 +1,57 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix eq: <urn:factory-blueprints:equipment:> .
+@prefix fm: <urn:factory-blueprints:failure:> .
+@prefix dx: <urn:factory-blueprints:diagnosis:> .
+@prefix mt: <urn:factory-blueprints:maintenance:> .
+@prefix pm: <urn:factory-blueprints:production:> .
+@prefix q: <urn:factory-blueprints:quantity:> .
+@prefix check: <urn:factory-blueprints:check:> .
+
+check:FailureMode a sh:NodeShape ; sh:targetClass fm:FailureMode ;
+    sh:property [ sh:path fm:findingCode ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ; sh:minLength 1 ] ;
+    sh:property [ sh:path fm:appliesTo ; sh:minCount 1 ; sh:class owl:Class ] .
+
+check:Rule a sh:NodeShape ; sh:targetClass dx:Rule ;
+    sh:property [ sh:path dx:usesMethod ; sh:minCount 1 ; sh:maxCount 1 ; sh:class dx:Method ] ;
+    sh:property [ sh:path dx:suggestsMode ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fm:FailureMode ] ;
+    sh:property [ sh:path dx:indicator ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ; sh:minLength 1 ] .
+
+check:MaintenanceCode a sh:NodeShape ; sh:targetClass mt:ActionType, mt:Outcome ;
+    sh:property [ sh:path mt:code ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ] .
+
+check:Item a sh:NodeShape ; sh:targetClass pm:Item ;
+    sh:property [ sh:path pm:specification ; sh:minCount 1 ; sh:maxCount 1 ; sh:class eq:Specification ] ;
+    sh:property check:Pieces .
+
+check:Balance a sh:NodeShape ; sh:targetClass pm:Balance ;
+    sh:property [ sh:path pm:item ; sh:minCount 1 ; sh:maxCount 1 ; sh:class pm:Item ] ;
+    sh:property check:Pieces .
+
+check:Specification a sh:NodeShape ; sh:targetClass eq:Specification ; sh:targetSubjectsOf eq:bpfoOrder ;
+    sh:class eq:Specification ;
+    sh:property [ sh:path eq:bpfoOrder ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:double ; sh:minExclusive 0 ] ;
+    sh:property check:Dimensionless .
+
+check:Observation a sh:NodeShape ; sh:targetClass dx:Observation ;
+    sh:property [ sh:path check:point ; sh:minCount 1 ; sh:maxCount 1 ; sh:class eq:MeasurementPoint ] ;
+    sh:property [ sh:path check:installation ; sh:minCount 1 ; sh:maxCount 1 ; sh:class eq:Installation ] ;
+    sh:property check:Acceleration .
+
+# The bundled contract specifies one exact unit per quantity.
+check:Dimensionless a sh:PropertyShape ; sh:targetNode q:bearing.bpfo, q:bpfoRatio ;
+    sh:path check:unit ; sh:hasValue "1" ; sh:maxCount 1 .
+check:Pieces a sh:PropertyShape ; sh:targetNode q:inventory.onHand, q:inventory.reserved, q:inventory.available ;
+    sh:path check:unit ; sh:hasValue "EA" ; sh:maxCount 1 .
+check:Acceleration a sh:PropertyShape ; sh:targetNode q:measurement.accelerationUnit ;
+    sh:path check:unit ; sh:hasValue "g" ; sh:maxCount 1 .
+check:Frequency a sh:PropertyShape ; sh:targetNode q:measurement.sampleRateHz, q:bpfoHz ;
+    sh:path check:unit ; sh:hasValue "Hz" ; sh:maxCount 1 .
+check:Speed a sh:PropertyShape ; sh:targetNode q:measurement.rpm ;
+    sh:path check:unit ; sh:hasValue "rpm" ; sh:maxCount 1 .
+check:Count a sh:PropertyShape ; sh:targetNode q:measurement.sampleCount ;
+    sh:path check:unit ; sh:hasValue "sample" ; sh:maxCount 1 .

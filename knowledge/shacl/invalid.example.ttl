@@ -1,0 +1,12 @@
+@prefix eq: <urn:factory-blueprints:equipment:> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Deliberately invalid. The component is missing and the removal predates installation.
+<urn:demo:site> a eq:Site .
+<urn:demo:pump> a eq:Pump ; eq:atSite <urn:demo:site> .
+<urn:demo:position> a eq:Position ; eq:positionOf <urn:demo:pump> .
+<urn:demo:point> a eq:MeasurementPoint ; eq:observes <urn:demo:position> .
+<urn:demo:fit> a eq:Installation ;
+    eq:atPosition <urn:demo:position> ;
+    eq:installedAt "2026-05-13T09:00:00Z"^^xsd:dateTime ;
+    eq:removedAt "2026-05-12T08:00:00Z"^^xsd:dateTime .
