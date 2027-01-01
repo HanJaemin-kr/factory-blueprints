@@ -24,6 +24,7 @@
     "maintenance:demo": "node blueprints/pump-handover/compare-sites.js --maintenance",
     "diagnosis:demo": "node blueprints/pump-handover/compare-sites.js --diagnosis",
     "impact:demo": "node blueprints/pump-handover/compare-sites.js --impact",
+    "anomaly:compare": "node blueprints/pump-handover/anomaly",
     "analyzer:demo": "node contracts/analyzer/demo.js",
     "graph:check": "node knowledge/questions",
     "graph:query": "node knowledge/graph",
