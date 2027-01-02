@@ -2,14 +2,35 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { isDeepStrictEqual } = require('node:util');
 const { ask, render } = require('../agents/manufacturing');
 const { withClient } = require('../mcp/evidence/client');
 const { checkAnswer } = require('../knowledge/questions');
 const cases = require('../knowledge/questions/cases.json');
+const { plan } = require('../agents/manufacturing/plan');
+const phrasings = require('../agents/manufacturing/questions.json');
 
 const eventId = 'demo-pump-01-0730';
 const reviewAsOf = '2026-05-13T09:00:00Z';
 const route = result => result.trace.map(step => step.name);
+
+function routed([question, expected]) {
+    const result = plan(question);
+    const actual = result.status === 'planned' ? result.matches.map(m => m.domain).sort() : result.status;
+    return { question, actual, expected };
+}
+
+test('route everyday phrasings and separate commands from questions about records', () => {
+    for (const { question, actual, expected } of phrasings.regression.map(routed)) {
+        assert.deepEqual(actual, expected, question);
+    }
+});
+
+// Written after the phrases were fixed. Keep these out of intents.json so the score stays honest.
+test('unseen phrasings do not fall below the recorded baseline', () => {
+    const correct = phrasings.unseen.map(routed).filter(r => isDeepStrictEqual(r.actual, r.expected));
+    assert.ok(correct.length >= 9, correct.length + '/' + phrasings.unseen.length);
+});
 
 test('reject unsafe, conflicting or unsupported requests before any tool call', async () => {
     for (const [question, status, options] of [
