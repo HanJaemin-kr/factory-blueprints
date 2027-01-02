@@ -15,6 +15,10 @@ The local classifier compares text spans with labeled phrases using character bi
 
 Select a single measurement with `--event`, or narrow the list with `--site factory-01 --asset pump-01 --at 2026-05-12T07:30:00Z`. Put timestamps with explicit offsets in flags. Only linked inspections use `--review-as-of`, which defaults to capture time. Add `--api-port 18082` to query a running local evidence API. With `--json` inspect `matches`, `trace`, `facts[].sources` and `evidence`. Use Node directly for clean JSON output.
 
+Requests to act, such as "order 3 bearings", are refused early by [command.js](command.js). Unrecognized wording can slip past that check, but only read-only tools can be called.
+
+**Known limit.** All 44 [regression phrasings](questions.json) route correctly because the phrases were tuned on them. On 24 questions written afterwards (`unseen`) the score was 9. Do not copy `unseen` wording into `intents.json`. Write new unseen questions when measuring a change.
+
 ## 한국어
 
 Node.js 24 이상에서 저장소 루트의 `npm ci`로 의존성을 설치하세요. 기본 모의 측정 7건을 조회할 때 MCP 서버가 자동으로 시작되고 종료됩니다.
@@ -29,6 +33,10 @@ node agents/manufacturing "사업장 2 펌프 1호 재고" --json
 첫 질문은 후보를 보여줍니다. `--event`로 측정을 고르거나 `--site factory-01 --asset pump-01 --at 2026-05-12T07:30:00Z`로 범위를 좁히세요. 날짜와 시각은 시간대가 포함된 옵션으로 지정합니다. `--review-as-of`는 가설에 연결된 점검 결과만 해당 시각까지 조회합니다. 생략하면 측정 시각이 기준입니다. 두 번째와 세 번째 답변에서 LOT-A와 가용 재고 3개는 같고 WO-104 점검 결과만 추가됩니다. 로컬 근거 API가 실행 중이면 `--api-port 18082`로 연결할 수 있습니다.
 
 질문을 두 글자와 세 글자 단위로 나눠 [예문](intents.json)과 비교합니다. 유사도 0.72 이상인 분야를 선택하며 이 수치는 진단의 확률을 뜻하지 않습니다. 측정 한 건을 찾으면 필요한 분야만 조회하고 세 분야 모두 필요하면 전체 근거를 한 번에 받습니다. 답변은 조회 결과를 정해진 문장에 넣어 만듭니다. 18단계에서 이 문장으로 [인수인계 초안](../handover/README.md#한국어)을 만듭니다. `--json`에서 분류 근거 `matches`, 도구 호출 `trace`, 문장별 출처 `facts[].sources`, 원본 조회 결과 `evidence`를 확인하세요.
+
+"베어링 3개 발주해줘" 같은 실행 요청은 [command.js](command.js)에서 먼저 거절합니다. 일부 표현은 이 검사를 통과할 수 있지만 호출 가능한 도구는 모두 읽기 전용입니다.
+
+**알려진 한계** · [회귀 질문](questions.json) 44개는 예문을 맞춰 조정했기 때문에 모두 통과합니다. 이후 새로 쓴 질문 24개(`unseen`)에서는 9개만 맞았습니다. `unseen` 표현을 `intents.json`에 옮기지 말고, 변경 효과를 잴 때는 새 질문을 작성하세요.
 
 | Status | Meaning | 의미 |
 | --- | --- | --- |

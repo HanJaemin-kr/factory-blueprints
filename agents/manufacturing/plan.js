@@ -1,6 +1,7 @@
 'use strict';
 
 const intents = require('./intents.json');
+const isCommand = require('./command');
 const timestamp = require('../../blueprints/pump-handover/timestamp');
 
 // Compare short spans to labeled phrases so one question can select several tools.
@@ -46,7 +47,7 @@ function plan(question, options = {}) {
     if (typeof question !== 'string' || !question.trim() || question.length > 500) {
         return reject('unsupported', '질문은 1~500자로 입력하세요.', 'Supply a question of 1–500 characters.');
     }
-    if (/발주|작업\s*지시\s*(?:생성|등록|발행)|꺼줘|켜줘|주문해|삭제|변경해|중지해|정지시켜|취소해|등록해|생성해|수정해|예약해|발행해|실행해|\b(delete|write|update|cancel|create|issue|purchase|stop|reserve|order\s+\d+)\b/i.test(question)) {
+    if (isCommand(question)) {
         return reject('read_only', '조회만 가능합니다. 작업지시·발주·설비 제어는 수행하지 않습니다.',
             'Read-only access. No work orders, purchases or control actions were performed.');
     }
@@ -55,8 +56,8 @@ function plan(question, options = {}) {
             'Move dates and times from the question to --at or --review-as-of.');
     }
     const matches = classify(question);
-    if (!matches.length) return reject('unsupported', '진단·정비, 생산 LOT 또는 예비품 재고에 대해 질문하세요.',
-        'Ask about diagnostics, maintenance, production lots or spares.');
+    if (!matches.length) return reject('unsupported', '질문을 이해하지 못했습니다. 예: "진동 이상은?", "정비 이력은?", "생산 LOT는?", "예비품 재고는?"',
+        'Question not recognized. Try "vibration findings", "maintenance history", "production lot" or "spare stock".');
     const selection = {};
     for (const [key, pattern] of [['siteId', /factory-\d+|(?:공장|사업장)\s*\d+/gi],
         ['assetId', /(?:pump|motor)-\d+|(?:펌프|모터)\s*\d+\s*호?/gi]]) {
