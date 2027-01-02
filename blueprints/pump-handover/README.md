@@ -27,7 +27,7 @@ Try changing **pump-01 / Bearing impacts** in the editor to `2026-05-13T09:00:00
 
 ### Optional server reads
 
-[Run BaSyx](../../README.md#optional-eclipse-basyx-server) to load the same JSON from a read-only mount. The default port is 18081 on loopback. Set `BASYX_PORT` for Compose and use that port in `BASYX_URL` if necessary. Recreate the container after editing the fixture with `docker compose up -d --force-recreate basyx`.
+[Run BaSyx](../../docs/GUIDE.md#optional-eclipse-basyx-server) to load the same JSON from a read-only mount. The default port is 18081 on loopback. Set `BASYX_PORT` for Compose and use that port in `BASYX_URL` if necessary. Recreate the container after editing the fixture with `docker compose up -d --force-recreate basyx`.
 
 The [reader](basyx.js) uses the sample's shell naming convention, checks the returned global asset ID in the resolver and follows the references at capture time. For each input it reads the shell, installation history and active specification. IDs in the URL use unpadded Base64URL. No connection is needed for the default embedded example.
 
@@ -71,7 +71,7 @@ At the sample time, the bearing in both pumps has an outer-race order of 3.6. At
 | `analyzerResult` | [Analyzer v1.0](../../contracts/analyzer/README.md) with event and point references, version, unit-bearing metrics, findings and warnings |
 | `aasMapping` | [AAS source names and semantic identifiers](../../knowledge/aas/README.md) for the selected installation and bearing specification |
 | `semantics` | [Shared references](../../knowledge/README.md) scoped by site, with the capture instant and vocabulary version |
-| `impact` | [Production review](../../README.md#review-possible-production-impact) with candidate runs, evidence, unknowns and checks |
+| `impact` | [Production review](../../docs/GUIDE.md#review-possible-production-impact) with candidate runs, evidence, unknowns and checks |
 | `lastService` | Unique latest completed work order at capture time, or null |
 | `simulated` | True for both sample inputs |
 
@@ -91,7 +91,7 @@ The sample was taken at 08:00 UTC on May 12. Pump 02 was serviced half an hour e
 
 `maintenance.status` describes the latest completion lookup. A unique result is `matched`. No eligible completion is `no-completion`, a tie is `ambiguous`, and missing coverage is `outside-coverage`. Invalid timestamps, inconsistent transitions or duplicate order IDs for the asset yield `invalid`. Only `matched` populates `lastService`. Its `at` field remains the completion time for Grafana. Existing stored reports are unchanged.
 
-Use the [CLI examples](../../README.md#trace-cmms-work-orders-and-completions) to compare states. CMMS orders do not set the installed bearing, production lot or available inventory. Those come from AAS, MES and ERP respectively.
+Use the [CLI examples](../../docs/GUIDE.md#trace-cmms-work-orders-and-completions) to compare states. CMMS orders do not set the installed bearing, production lot or available inventory. Those come from AAS, MES and ERP respectively.
 
 ## Production at capture time
 
@@ -99,7 +99,7 @@ Use the [CLI examples](../../README.md#trace-cmms-work-orders-and-completions) t
 
 - Each interval uses `start <= capturedAt < end`. Use timestamps with explicit zones. The snapshot ID and run IDs identify the evidence.
 - `outside-coverage` distinguishes unknown coverage from `unmatched` within the snapshot. Overlaps retain all candidates with `match: null`. Invalid intervals and duplicate run IDs raise errors.
-- New reports include `production` in the stored JSON. Existing reports keep their original evidence. Replaying a stored event ID does not backfill its MES context. Try the [CLI examples](../../README.md#trace-a-production-lot-in-the-sample-mes).
+- New reports include `production` in the stored JSON. Existing reports keep their original evidence. Replaying a stored event ID does not backfill its MES context. Try the [CLI examples](../../docs/GUIDE.md#trace-a-production-lot-in-the-sample-mes).
 
 ## Replacement inventory at capture time
 
@@ -107,17 +107,17 @@ Use the [CLI examples](../../README.md#trace-cmms-work-orders-and-completions) t
 
 - `available` and `unavailable` indicate positive and zero free stock respectively. Each report references the same shared stock for a given item and snapshot.
 - `over-reserved` preserves the totals for review. `unmapped` means no item mapping, `missing` means no balance and `outside-coverage` means the site or time is outside the fixture. `ambiguous` and `invalid` flag conflicting or malformed data. These states leave `available` null.
-- The stored JSON includes inventory for new reports. Existing observations retain their original evidence. See the [CLI examples](../../README.md#check-bearing-stock-in-the-sample-erp).
+- The stored JSON includes inventory for new reports. Existing observations retain their original evidence. See the [CLI examples](../../docs/GUIDE.md#check-bearing-stock-in-the-sample-erp).
 
 ## Site mapping
 
-[Compare both sites](../../README.md#compare-two-sites-at-the-same-instant). The MQTT prefix selects the site before equipment codes are resolved. An optional `siteId` in the frame must agree. The frame asset code must match the topic. Original Inject scenarios default to factory-01. The AAS key is unique across sites even when their local asset IDs coincide.
+[Compare both sites](../../docs/GUIDE.md#compare-two-sites-at-the-same-instant). The MQTT prefix selects the site before equipment codes are resolved. An optional `siteId` in the frame must agree. The frame asset code must match the topic. Original Inject scenarios default to factory-01. The AAS key is unique across sites even when their local asset IDs coincide.
 
 [sites.js](sites.js) converts the western export's batch, stock and repair fields when the flow is built. The runtime keeps the original timestamp in `siteMapping.sourceTimestamp` and uses `measurement.capturedAt` in UTC for joins. Each lookup selects its own site snapshot. To add a site, supply its profile, map local records to the three existing fixture shapes, assign a unique MQTT prefix and AAS shell, regenerate the flow and run the comparison tests. Recreate BaSyx after updating its mounted fixture.
 
 ## MQTT input
 
-[Start the local demo](../../README.md#optional-mqtt-input). **Start MQTT** subscribes to `plant/line-1/+/vibration` and `west/cell-7/+/vibration` at QoS 1 on `127.0.0.1:11883`. The broker accepts anonymous clients for local tests. Use a separately configured, authenticated broker for field use. Start the subscriber before publishing. The last 32 accepted publisher IDs are checked in memory. See the [measurement contract](../../contracts/README.md) for retry and correction behavior.
+[Start the local demo](../../docs/GUIDE.md#optional-mqtt-input). **Start MQTT** subscribes to `plant/line-1/+/vibration` and `west/cell-7/+/vibration` at QoS 1 on `127.0.0.1:11883`. The broker accepts anonymous clients for local tests. Use a separately configured, authenticated broker for field use. Start the subscriber before publishing. The last 32 accepted publisher IDs are checked in memory. See the [measurement contract](../../contracts/README.md) for retry and correction behavior.
 
 Send one non-retained UTF-8 JSON object per recording, under the broker's 1 MiB packet limit. For example, publish to `plant/line-1/pump-01/vibration` using the fields below. The [publisher](publish.js) generates complete test frames. The [decoder](sensor.js) rejects malformed frames and retained replays before the AAS lookup. Look for warnings in Debug.
 
